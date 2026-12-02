@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getBootstrap, saveProgress, resetDemo } from "./api.js";
+import { getBootstrap, getProgress, saveProgress, resetDemo } from "./api.js";
 import { strings } from "./strings.js";
 import { AppContext, Check } from "./ui.jsx";
 import Welcome from "./Welcome.jsx";
@@ -19,6 +19,8 @@ export default function App() {
   const [error, setError] = useState(false);
   const [progress, setProgress] = useState(null);
   const [route, setRoute] = useState(readRoute);
+  // The conversation lives in memory only. It is gone when the page is closed or reloaded.
+  const [chat, setChat] = useState([]);
   const s = strings.en;
 
   useEffect(() => {
@@ -52,10 +54,17 @@ export default function App() {
     resetDemo()
       .then((p) => {
         setProgress(p);
+        setChat([]);
         go("welcome");
       })
       .catch(() => {});
   }, [go, s]);
+
+  const refreshProgress = useCallback(() => {
+    getProgress()
+      .then(setProgress)
+      .catch(() => {});
+  }, []);
 
   const ctx = useMemo(() => ({ mode: boot?.mode ?? "demo", s }), [boot, s]);
 
@@ -128,7 +137,7 @@ export default function App() {
           {route === "welcome" && <Welcome boot={boot} progress={progress} go={go} onReset={onReset} />}
           {route === "module" && <Module module={boot.module} progress={progress} record={record} go={go} />}
           {route === "plan" && <PlanCard card={planCard} record={record} go={go} />}
-          {route === "ask" && <Ask boot={boot} record={record} />}
+          {route === "ask" && <Ask chat={chat} setChat={setChat} onAnswered={refreshProgress} />}
         </main>
       </div>
     </AppContext.Provider>

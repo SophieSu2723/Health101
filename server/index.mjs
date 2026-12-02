@@ -99,6 +99,7 @@ const routes = new Map();
 const context = { data, MODE, STUDENT_ID, BASE_HEADERS, sendJson, readBody };
 
 routes.set("GET /api/bootstrap", (req, res) => {
+  context.onPageLoad?.(); // lets the Q&A get ready while the student is still reading
   sendJson(res, 200, {
     mode: MODE,
     student: data.config.student,
