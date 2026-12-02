@@ -5,20 +5,14 @@
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadEnv } from "./env.mjs";
 import { loadAll } from "./data.mjs";
 import { getProgress, updateProgress, resetProgress } from "./state.mjs";
 
-// Settings come from an untracked .env.local (see .env.example). Real environment wins.
-const envFile = fileURLToPath(new URL("../.env.local", import.meta.url));
-if (existsSync(envFile)) {
-  for (const line of readFileSync(envFile, "utf8").split(/\r?\n/)) {
-    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (m && !line.trimStart().startsWith("#") && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
-  }
-}
+loadEnv();
 
 const PORT = Number(process.env.HEALTH101_PORT ?? 5180);
 const MODE = process.env.HEALTH101_MODE === "dev" ? "dev" : "demo";

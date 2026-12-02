@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Health101 click-through demo. Runs locally on Jovian's laptop only.",
   "scripts": {
+    "demo": "node scripts/demo.mjs",
     "dev": "vite",
     "build": "vite build",
     "serve": "node server/index.mjs",

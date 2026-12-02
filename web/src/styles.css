@@ -275,6 +275,12 @@ a { color: var(--blue); }
 @media (prefers-reduced-motion: reduce) {
   .flip-inner { transition: none; }
 }
+/* Short frames (a Canvas iframe on a small laptop): keep the card and its Back / Next row in view. */
+@media (max-height: 640px) and (min-width: 601px) {
+  .module-head { margin-bottom: 12px; }
+  .module-head h1 { font-size: 22px; }
+  .face { min-height: 220px; padding: 22px 28px; gap: 10px; }
+}
 
 /* ---------- Ask Health101: messages scroll, the input stays visible ---------- */
 .content.route-ask { overflow: hidden; display: flex; }
