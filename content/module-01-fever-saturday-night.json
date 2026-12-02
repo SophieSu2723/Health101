@@ -1,0 +1,57 @@
+{
+  "_readme": "DRAFT content for the one demo module, written by the planning session from the plan and location data on Dec 1, 2026. It is a starting point, not the team's content. If the team's own 10-card module (from the M5 experiment Google Form) is available, it replaces this. Numbers are written as tokens like {{urgent_care.in_network}} so the UI reads them from data/plans/cornell-shp-2026-27.json instead of hard-coding them. English only; translations are a P1 task and need a native reader.",
+  "id": "module-01",
+  "title": "It is Saturday night and you have a fever",
+  "estimated_minutes": 5,
+  "learning_goals": [
+    "Know the four places a Cornell Tech student can get care and what each costs on the Student Health Plan",
+    "Know that the emergency room is for emergencies and what happens to the cost if it is not one",
+    "Know which phone number to call at any hour"
+  ],
+  "intro": {
+    "video_slot": { "status": "placeholder", "length_seconds": 90, "poster_text": "A student explains their first week using the plan", "note": "No clip exists yet. Show a poster frame with a play button that opens a 'coming soon' note, or hide the slot." },
+    "text": "You moved to New York three weeks ago. It is 11 PM on Saturday. You feel hot, your throat hurts, and you are not sure how the health system works here. You have the Cornell Student Health Plan. What are your options?"
+  },
+  "flip_cards": [
+    { "front": "Can I talk to someone right now without going anywhere?", "back": "Yes. Cornell Health has a phone line that is open 24 hours: {{anytime.cornell_health_247.phone}}. A health care provider can help you decide what to do next. Your plan also includes Teladoc video visits at any hour." },
+    { "front": "What is urgent care?", "back": "A walk-in clinic for things that need attention soon but are not life-threatening, like a fever, a sprain or a cut. On your plan it costs {{urgent_care.in_network}}. Tests cost extra." },
+    { "front": "Where is the closest urgent care?", "back": "{{urgent_care[0].name}}, {{urgent_care[0].address}}, {{urgent_care[0].phone}}. Call first to check that it is open." },
+    { "front": "When should I use the emergency room?", "back": "For emergencies: trouble breathing, chest pain, heavy bleeding, a serious injury. Call 911. The emergency room costs {{emergency_room.in_network}}, and the plan summary says it does not cover non-emergency use." },
+    { "front": "How much is an ambulance?", "back": "{{ambulance.in_network}} when it is a medically necessary emergency. Do not avoid calling 911 because of cost." },
+    { "front": "What if it can wait until Monday?", "back": "A regular doctor visit (primary care) costs {{primary_care.in_network}}. Weill Cornell Medicine has several offices near campus. Call {{primary_care[0].phone}} and say you are a Cornell Tech student." },
+    { "front": "What is a copay?", "back": "{{glossary.copay}}" },
+    { "front": "What does in-network mean?", "back": "{{glossary.in_network}} Out of network, most services cost you {{primary_care.out_of_network}} instead of a small copay." },
+    { "front": "Do I need a referral to see a specialist?", "back": "No. On this plan you can book a specialist directly. It costs {{specialist.in_network}} in-network." },
+    { "front": "Who do I ask when I am confused about a bill or coverage?", "back": "The Student Health Benefits Office: {{contacts.student_health_benefits.phone}} or {{contacts.student_health_benefits.email}}. You can also ask Health101 at any time." }
+  ],
+  "compare": {
+    "title": "Your options tonight",
+    "columns": ["Phone or video visit", "Urgent care", "Primary care on Monday", "Emergency room"],
+    "rows": [
+      { "label": "Good for", "values": ["Deciding what to do, common illnesses", "Needs attention soon, not life-threatening", "Can wait a day or two", "Life-threatening emergencies"] },
+      { "label": "Cost on your plan", "values": ["Phone line: ask when you call. Teladoc: cost not on file", "{{urgent_care.in_network}}", "{{primary_care.in_network}}", "{{emergency_room.in_network}}"] },
+      { "label": "Where", "values": ["{{anytime.cornell_health_247.phone}}", "{{urgent_care[0].name}}, {{urgent_care[0].address}}", "Weill Cornell Medicine, {{primary_care[0].phone}}", "{{emergency[nearest].name}}, {{emergency[nearest].address}}"] }
+    ],
+    "footnote": "Health101 does not tell you which option you need. If you think it may be an emergency, call 911."
+  },
+  "quiz": [
+    {
+      "question": "You sprain your ankle on Sunday afternoon. It hurts, but you can walk. Which option has the lowest copay and can see you today?",
+      "options": ["Emergency room", "Urgent care", "Wait for a specialist"],
+      "correct_index": 1,
+      "feedback": "Urgent care costs {{urgent_care.in_network}} and takes walk-ins. An x-ray would cost extra ({{diagnostic_test.in_network}})."
+    },
+    {
+      "question": "Your roommate has trouble breathing. What do you do first?",
+      "options": ["Look up the nearest urgent care", "Call 911", "Email the Student Health Benefits Office"],
+      "correct_index": 1,
+      "feedback": "Call 911. An emergency ambulance costs {{ambulance.in_network}} on this plan."
+    },
+    {
+      "question": "You want to see a skin doctor for a rash that has lasted a month. What do you need first?",
+      "options": ["A referral from a primary care doctor", "Nothing, you can book directly with an in-network specialist", "Approval from the international student office"],
+      "correct_index": 1,
+      "feedback": "This plan does not require referrals. An in-network specialist visit costs {{specialist.in_network}}."
+    }
+  ]
+}

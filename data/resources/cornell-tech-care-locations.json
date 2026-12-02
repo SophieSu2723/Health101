@@ -1,0 +1,52 @@
+{
+  "_readme": "Places and phone numbers for Cornell Tech students, taken from Cornell Tech's own Medical Resources page on Dec 1, 2026 through an automated page summary. The page says all listed providers accept the Student Health Plan and that they are not affiliated with Cornell. Travel times are the page's own figures. The page gives no opening hours, so none are stored: do not state hours. verified:false until a person checks each entry against the page.",
+  "source": {
+    "title": "Cornell Tech Student & Academic Affairs: Medical Resources",
+    "url": "https://studentaffairs.tech.cornell.edu/health-wellness/nyc-health-resources/medical-resources/"
+  },
+  "campus_note": "Cornell Health's clinic is in Ithaca. Cornell Tech students use the New York City providers below. Weill Cornell Medicine is described by Cornell as the primary care provider for Cornell Tech students.",
+  "primary_care": [
+    { "name": "Weill Cornell Medicine primary care", "locations": [
+        { "address": "215 East 85th St, New York", "travel": "about 20 min, F/Q trains" },
+        { "address": "12 West 72nd St, New York", "travel": "about 25 min, F/B trains" },
+        { "address": "2315 Broadway at 84th St, New York", "travel": "about 40 min, F/1 trains" },
+        { "address": "40 Worth St, New York", "travel": "about 40 min, F/N/Q/R/W trains" }
+      ], "phone": "646-962-2399", "tip": "When you call, say you are a Cornell Tech student. You can also schedule online.", "verified": false },
+    { "name": "Atrium Medical Associates", "address": "160 East 56th St, Floor 12, New York", "travel": "about 20 min, F train", "phone": "212-457-1722", "verified": false },
+    { "name": "Mount Sinai Doctors, West Park Medical Group", "address": "200 West 57th St, 13th and 15th Floors, New York, NY 10019", "travel": "about 20 min, F train", "phone": "212-247-8100", "verified": false },
+    { "name": "Mount Sinai Doctors Ansonia", "address": "2109 Broadway, between 73rd and 74th Sts, New York", "travel": "about 20 min, F/1 trains", "phone": "212-523-8672", "verified": false },
+    { "name": "Mount Sinai Doctors Astoria", "address": "25-20 30th Avenue, 4th Floor, Astoria, NY 11102", "travel": "about 30 min, F/N trains", "phone": "718-808-7777", "verified": false }
+  ],
+  "urgent_care": [
+    { "name": "CityMD", "address": "1150 3rd Ave, New York", "phone": "212-729-4668", "verified": false },
+    { "name": "CityMD East", "address": "336 East 86th St, New York", "phone": "212-933-1364", "verified": false },
+    { "name": "Astoria Urgent Medical Care", "address": "32-74 Steinway Street, Astoria, Queens", "phone": "718-721-0101", "verified": false },
+    { "name": "MedRite Urgent Care", "address": "919 2nd Ave, New York", "phone": "212-935-3333", "verified": false }
+  ],
+  "urgent_care_cost_note": "The page states SHP students are charged $50 per urgent care visit.",
+  "emergency": [
+    { "name": "NewYork-Presbyterian / Weill Cornell Medical Center", "address": "525 East 68th St (east of York Ave), New York", "phone": "212-746-5454", "note": "Described by Cornell Tech as the closest major emergency center to campus.", "nearest": true, "verified": false },
+    { "name": "NYU Medical Center", "address": "560 First Ave (at 33rd St), New York", "phone": "212-263-5550", "verified": false },
+    { "name": "Bellevue Hospital Center", "address": "462 First Ave (at 27th St), New York", "phone": "212-562-1000", "verified": false },
+    { "name": "NewYork-Presbyterian Lower Manhattan Hospital", "address": "170 William St, New York", "phone": "212-312-5000", "verified": false },
+    { "name": "Lenox Hill Healthplex", "address": "30 Seventh Ave (between 12th and 13th Sts), New York", "phone": "646-665-6000", "verified": false }
+  ],
+  "womens_and_reproductive_health": [
+    { "name": "Iris Cantor Women's Health Center at Weill Cornell", "address": "425 East 61st St, New York", "travel": "about 20 min, F train", "phone": "212-821-0800", "verified": false },
+    { "name": "Planned Parenthood", "address": "26 Bleecker St, New York", "travel": "about 30 min, F train", "phone": "212-965-7000", "verified": false }
+  ],
+  "mental_health_finders": [
+    { "name": "Aetna DocFinder", "what": "Find therapists who accept the Aetna Student Health Plan" },
+    { "name": "Headway", "what": "Search therapists by location and insurance" },
+    { "name": "Zocdoc", "what": "Search mental health providers. Filter by location and 'Aetna - Student Health Plans'." },
+    { "name": "Teladoc", "what": "Virtual counseling, usually matched within about 3 days. Register in the app with your insurance card." }
+  ],
+  "anytime_phone_lines": [
+    { "name": "Emergency (New York City)", "phone": "911", "use_for": "Any life-threatening emergency" },
+    { "name": "Cornell Health 24/7 phone consultation", "phone": "607-255-5155", "use_for": "Talk to a health care provider by phone at any hour about an urgent physical or mental health concern", "verified": false },
+    { "name": "Cornell Tech Safety & Security, 24-hour dispatch", "phone": "646-971-3611", "use_for": "Campus safety and help reaching emergency services", "verified": false },
+    { "name": "NYC Well", "phone": "1-888-NYC-WELL (text WELL to 65173)", "use_for": "Crisis counseling and suicide prevention, 24 hours", "verified": false },
+    { "name": "Poison Control", "phone": "1-800-222-1222", "use_for": "Poisoning or medication mix-ups", "verified": false }
+  ],
+  "crisis_line_note": "The source page lists the older national suicide prevention number 1-800-273-8255. The current national number is 988 (Suicide & Crisis Lifeline). Confirm before showing either in the UI."
+}

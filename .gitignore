@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+
+# Machine-specific addresses (tailnet host name). Kept out of the public repo.
+LOCAL.md
+
+# Local runtime state. Never commit: may contain what a student typed.
+var/
