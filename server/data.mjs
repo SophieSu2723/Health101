@@ -1,0 +1,248 @@
+// Loads the plan, care-location and module files, and turns them into "facts" the UI can show.
+//
+// Rule for this file: it never writes a number, address or phone number of its own.
+// Every value it returns is copied from a field in data/, and carries the file and field
+// path it came from, so anything on screen can be traced back.
+
+import { readFileSync } from "node:fs";
+
+const ROOT = new URL("../", import.meta.url);
+export const PLAN_FILE = "data/plans/cornell-shp-2026-27.json";
+export const PLACES_FILE = "data/resources/cornell-tech-care-locations.json";
+export const MODULE_FILE = "content/module-01-fever-saturday-night.json";
+export const CONFIG_FILE = "config/demo.json";
+
+const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, ROOT), "utf8"));
+export const readText = (rel) => readFileSync(new URL(rel, ROOT), "utf8");
+
+const usd = (n) => `$${Number(n).toLocaleString("en-US")}`;
+
+function fact(file, path, value, verified, source) {
+  return { value: String(value), file, path, verified: verified === true, source: source ?? null };
+}
+
+// Names used in the module content for phone lines that have no id in the data file.
+const ANYTIME_ALIASES = {
+  cornell_health_247: (line) => line.name.startsWith("Cornell Health 24/7"),
+  emergency: (line) => line.phone === "911",
+};
+
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
+export function createResolver(plan, places) {
+  const sourceTitle = (key) => plan.sources?.[key]?.title ?? null;
+  const placesSource = places.source?.title ?? null;
+
+  function resolve(expr) {
+    let m;
+
+    // urgent_care[0].name, emergency[nearest].address : a place from the care locations file
+    if ((m = /^(\w+)\[(\d+|nearest)\]\.(\w+)$/.exec(expr))) {
+      const [, group, sel, field] = m;
+      const list = places[group];
+      if (!Array.isArray(list)) return null;
+      const idx = sel === "nearest" ? list.findIndex((x) => x.nearest === true) : Number(sel);
+      const item = list[idx];
+      if (!item || typeof item[field] !== "string") return null;
+      return fact(PLACES_FILE, `${group}[${idx}].${field}`, item[field], item.verified, placesSource);
+    }
+
+    // anytime.cornell_health_247.phone : an always-open phone line
+    if ((m = /^anytime\.(\w+)\.(\w+)$/.exec(expr))) {
+      const match = ANYTIME_ALIASES[m[1]];
+      const idx = match ? places.anytime_phone_lines.findIndex(match) : -1;
+      const item = places.anytime_phone_lines[idx];
+      if (!item || typeof item[m[2]] !== "string") return null;
+      return fact(PLACES_FILE, `anytime_phone_lines[${idx}].${m[2]}`, item[m[2]], item.verified, placesSource);
+    }
+
+    // glossary.copay : a plain-language definition (wording, not a plan figure)
+    if ((m = /^glossary\.(\w+)$/.exec(expr))) {
+      const idx = plan.glossary.findIndex((g) => norm(g.term) === m[1]);
+      if (idx < 0) return null;
+      return { ...fact(PLAN_FILE, `glossary[${idx}].plain`, plan.glossary[idx].plain, true, null), definition: true };
+    }
+
+    // contacts.student_health_benefits.phone
+    if ((m = /^contacts\.(\w+)\.(\w+)$/.exec(expr))) {
+      const idx = plan.contacts.findIndex((c) => c.id === m[1]);
+      const item = plan.contacts[idx];
+      if (!item || typeof item[m[2]] !== "string") return null;
+      return fact(PLAN_FILE, `contacts[${idx}].${m[2]}`, item[m[2]], item.verified, sourceTitle(item.source));
+    }
+
+    // urgent_care.in_network : what a service costs
+    if ((m = /^(\w+)\.(in_network|out_of_network)$/.exec(expr))) {
+      const idx = plan.cost_sharing.findIndex((c) => c.id === m[1]);
+      const item = plan.cost_sharing[idx];
+      if (!item) return null;
+      return fact(PLAN_FILE, `cost_sharing[${idx}].${m[2]}`, item[m[2]], item.verified, sourceTitle(item.source));
+    }
+
+    return null;
+  }
+
+  // "Costs {{urgent_care.in_network}}." -> ["Costs ", {fact}, "."]
+  function render(template, missing = []) {
+    const parts = [];
+    let last = 0;
+    for (const m of template.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)) {
+      if (m.index > last) parts.push(template.slice(last, m.index));
+      const f = resolve(m[1]);
+      if (f) parts.push(f);
+      else {
+        missing.push(m[1]);
+        parts.push({ missing: m[1] });
+      }
+      last = m.index + m[0].length;
+    }
+    if (last < template.length) parts.push(template.slice(last));
+    return parts;
+  }
+
+  return { resolve, render };
+}
+
+const SKIP_KEYS = new Set(["_readme", "id", "status", "note", "correct_index", "estimated_minutes", "length_seconds"]);
+
+function renderDeep(node, render, missing) {
+  if (typeof node === "string") return render(node, missing);
+  if (Array.isArray(node)) return node.map((x) => renderDeep(x, render, missing));
+  if (node && typeof node === "object") {
+    return Object.fromEntries(
+      Object.entries(node).map(([k, v]) => [k, SKIP_KEYS.has(k) ? v : renderDeep(v, render, missing)]),
+    );
+  }
+  return node;
+}
+
+function buildPlanCard(plan, places) {
+  const src = (key) => plan.sources?.[key]?.title ?? null;
+  const placesSource = places.source?.title ?? null;
+
+  const cost = (id) => {
+    const idx = plan.cost_sharing.findIndex((c) => c.id === id);
+    const c = plan.cost_sharing[idx];
+    if (!c) return { id, missing: true };
+    const base = `cost_sharing[${idx}]`;
+    return {
+      id,
+      service: c.service,
+      inNetwork: fact(PLAN_FILE, `${base}.in_network`, c.in_network, c.verified, src(c.source)),
+      outOfNetwork: fact(PLAN_FILE, `${base}.out_of_network`, c.out_of_network, c.verified, src(c.source)),
+      notes: c.notes ? fact(PLAN_FILE, `${base}.notes`, c.notes, c.verified, src(c.source)) : null,
+    };
+  };
+
+  const place = (group, idx) => {
+    const p = places[group][idx];
+    const base = `${group}[${idx}]`;
+    const f = (field) =>
+      typeof p[field] === "string" ? fact(PLACES_FILE, `${base}.${field}`, p[field], p.verified, placesSource) : null;
+    return {
+      name: f("name"),
+      address: f("address"),
+      phone: f("phone"),
+      travel: f("travel"),
+      note: f("note"),
+      tip: f("tip"),
+      locations: Array.isArray(p.locations)
+        ? p.locations.map((loc, i) => ({
+            address: fact(PLACES_FILE, `${base}.locations[${i}].address`, loc.address, p.verified, placesSource),
+            travel: loc.travel
+              ? fact(PLACES_FILE, `${base}.locations[${i}].travel`, loc.travel, p.verified, placesSource)
+              : null,
+          }))
+        : null,
+    };
+  };
+
+  const d = plan.deductible;
+  const o = plan.out_of_pocket_limit;
+  const line = (match) => {
+    const idx = places.anytime_phone_lines.findIndex(match);
+    const l = places.anytime_phone_lines[idx];
+    if (!l) return null;
+    const base = `anytime_phone_lines[${idx}]`;
+    return {
+      name: l.name,
+      // 911 carries no verified flag in the data file and needs none.
+      phone: fact(PLACES_FILE, `${base}.phone`, l.phone, l.phone === "911" ? true : l.verified, placesSource),
+      useFor: l.use_for,
+    };
+  };
+  const contact = (id) => {
+    const idx = plan.contacts.findIndex((c) => c.id === id);
+    const c = plan.contacts[idx];
+    if (!c) return null;
+    const base = `contacts[${idx}]`;
+    const f = (field) =>
+      typeof c[field] === "string" ? fact(PLAN_FILE, `${base}.${field}`, c[field], c.verified, src(c.source)) : null;
+    return { id, name: c.name, phone: f("phone"), email: f("email"), hours: f("hours"), website: f("website"), useFor: c.use_for };
+  };
+
+  const nearestEr = places.emergency.findIndex((e) => e.nearest === true);
+  const usedSources = [...new Set(plan.cost_sharing.map((c) => c.source))]
+    .map((key) => plan.sources[key])
+    .filter((s) => s?.url)
+    .map((s) => ({ title: s.title, url: s.url }));
+
+  return {
+    planName: plan.plan_name,
+    planType: plan.plan_type,
+    planYear: plan.plan_year,
+    school: plan.school,
+    campus: plan.campus,
+    administrator: fact(PLAN_FILE, "administrator.value", plan.administrator.value, plan.administrator.verified, src(plan.administrator.source)),
+    costs: ["primary_care", "specialist", "urgent_care", "emergency_room", "ambulance", "mental_health_outpatient", "diagnostic_test", "rx_generic"].map(cost),
+    deductible: {
+      definition: d.definition,
+      inNetwork: fact(PLAN_FILE, "deductible.in_network.individual_usd", usd(d.in_network.individual_usd), d.verified, src(d.source)),
+      outOfNetwork: fact(PLAN_FILE, "deductible.out_of_network.individual_usd", usd(d.out_of_network.individual_usd), d.verified, src(d.source)),
+      notSubject: d.not_subject_to_deductible,
+    },
+    outOfPocketLimit: {
+      definition: o.definition,
+      inNetwork: fact(PLAN_FILE, "out_of_pocket_limit.in_network.individual_usd", usd(o.in_network.individual_usd), o.verified, src(o.source)),
+    },
+    referral: fact(
+      PLAN_FILE,
+      "referral_required_for_specialists.value",
+      plan.referral_required_for_specialists.value ? "Referral required" : "No referral needed",
+      plan.referral_required_for_specialists.verified,
+      src(plan.referral_required_for_specialists.source),
+    ),
+    campusNote: places.campus_note,
+    urgentCare: places.urgent_care.map((_, i) => place("urgent_care", i)),
+    emergency: nearestEr >= 0 ? place("emergency", nearestEr) : null,
+    primaryCare: place("primary_care", 0),
+    phones: {
+      emergency: line((l) => l.phone === "911"),
+      anytime: line((l) => l.name.startsWith("Cornell Health 24/7")),
+      benefits: contact("student_health_benefits"),
+      network: contact("aetna_provider_line"),
+    },
+    glossary: plan.glossary,
+    sources: [...usedSources, ...(places.source?.url ? [{ title: places.source.title, url: places.source.url }] : [])],
+  };
+}
+
+export function loadAll() {
+  const plan = readJson(PLAN_FILE);
+  const places = readJson(PLACES_FILE);
+  const moduleRaw = readJson(MODULE_FILE);
+  const config = readJson(CONFIG_FILE);
+  const { resolve, render } = createResolver(plan, places);
+  const missing = [];
+  const module = renderDeep(moduleRaw, render, missing);
+  return {
+    plan,
+    places,
+    config,
+    module,
+    moduleRaw,
+    planCard: buildPlanCard(plan, places),
+    missingTokens: missing,
+    resolve,
+  };
+}

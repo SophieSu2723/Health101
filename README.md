@@ -9,8 +9,9 @@ Q&A, embedded in a Canvas course. Sophie's phone prototype is unchanged in `heal
 - **Address to embed in Canvas:** see `LOCAL.md` in this folder on the demo laptop. It is a
   Tailscale Serve address on HTTPS port 8443 that only Jovian's own devices can open, so it is
   kept out of git. Port 443 on the same machine belongs to another app and must not be changed.
-- **Embed result on the Mac:** not tested yet. Record here which of the two methods render
-  (External URL module item, Page iframe), in which browser, and any prompt the browser shows.
+- **Embed result on the Mac (Dec 2):** both methods work, the External URL module item and the
+  Page iframe. The test page rendered inside Canvas Lite, streaming was not buffered, and local
+  storage was available inside the frame.
 - **Agent SDK with the Claude plan login:** works. `@anthropic-ai/claude-agent-sdk` 0.3.334,
   no API key in the environment, `apiKeySource=none`, tools and MCP servers off.
 

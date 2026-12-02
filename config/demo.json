@@ -1,0 +1,12 @@
+{
+  "_readme": "Demo settings. The student is fictional. School, plan and all figures come from data/, not from here.",
+  "student": {
+    "id": "demo-mei-chen",
+    "name": "Mei Chen",
+    "first_name": "Mei",
+    "program": "MEng CS",
+    "campus": "Cornell Tech",
+    "arrival": "August 2026"
+  },
+  "course_title": "Cornell Tech Pre-Arrival Checklist (Demo)"
+}
