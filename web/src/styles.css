@@ -197,7 +197,7 @@ h1:focus { outline: none; }
 
 .done-eyebrow { color: var(--green); display: flex; align-items: center; gap: 6px; }
 .recap { display: grid; gap: 8px; }
-.recap li { background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 14px; font-size: 15.5px; line-height: 1.4; }
+.recap li { background: var(--blue-tint); border: 1px solid #c5d9f0; border-radius: 8px; padding: 10px 14px; font-size: 15.5px; line-height: 1.4; }
 .recap .fact { font-weight: 700; }
 .result-score { font-size: 18px; }
 
