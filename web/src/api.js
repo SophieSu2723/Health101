@@ -21,11 +21,12 @@ export const getHealth = () => json("api/health");
 
 // Sends one question and reads the answer as it streams back.
 // The question travels in the request body, never in the URL.
-export async function askHealth101(question, history, { onDelta, onDone, onError }) {
+export async function askHealth101(question, history, { onDelta, onDone, onError, signal }) {
   const res = await fetch("api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question, history }),
+    signal, // closing the chat stops the answer
   });
   if (!res.ok || !res.body) {
     let message = null;

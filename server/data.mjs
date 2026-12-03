@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 const ROOT = new URL("../", import.meta.url);
 export const PLAN_FILE = "data/plans/cornell-shp-2026-27.json";
 export const PLACES_FILE = "data/resources/cornell-tech-care-locations.json";
-export const MODULE_FILE = "content/module-01-fever-saturday-night.json";
+export const COURSE_FILE = "content/course-cornell-tech-shp-2026-27.json";
 export const CONFIG_FILE = "config/demo.json";
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, ROOT), "utf8"));
@@ -71,11 +71,19 @@ export function createResolver(plan, places) {
       return fact(PLAN_FILE, `contacts[${idx}].${m[2]}`, item[m[2]], item.verified, sourceTitle(item.source));
     }
 
-    // urgent_care.in_network : what a service costs
-    if ((m = /^(\w+)\.(in_network|out_of_network)$/.exec(expr))) {
+    // deductible.in_network, out_of_pocket_limit.in_network : yearly amounts for one person
+    if ((m = /^(deductible|out_of_pocket_limit)\.(in_network|out_of_network)$/.exec(expr))) {
+      const item = plan[m[1]];
+      const amount = item?.[m[2]]?.individual_usd;
+      if (typeof amount !== "number") return null;
+      return fact(PLAN_FILE, `${m[1]}.${m[2]}.individual_usd`, usd(amount), item.verified, sourceTitle(item.source));
+    }
+
+    // urgent_care.in_network, emergency_room.notes : what a service costs, and the plan's note on it
+    if ((m = /^(\w+)\.(in_network|out_of_network|notes)$/.exec(expr))) {
       const idx = plan.cost_sharing.findIndex((c) => c.id === m[1]);
       const item = plan.cost_sharing[idx];
-      if (!item) return null;
+      if (!item || typeof item[m[2]] !== "string" || !item[m[2]]) return null;
       return fact(PLAN_FILE, `cost_sharing[${idx}].${m[2]}`, item[m[2]], item.verified, sourceTitle(item.source));
     }
 
@@ -103,7 +111,7 @@ export function createResolver(plan, places) {
   return { resolve, render };
 }
 
-const SKIP_KEYS = new Set(["_readme", "id", "status", "note", "correct_index", "estimated_minutes", "length_seconds"]);
+const SKIP_KEYS = new Set(["_readme", "id", "type", "kind", "columns", "correct_index", "estimated_minutes"]);
 
 function renderDeep(node, render, missing) {
   if (typeof node === "string") return render(node, missing);
@@ -230,17 +238,17 @@ function buildPlanCard(plan, places) {
 export function loadAll() {
   const plan = readJson(PLAN_FILE);
   const places = readJson(PLACES_FILE);
-  const moduleRaw = readJson(MODULE_FILE);
+  const courseRaw = readJson(COURSE_FILE);
   const config = readJson(CONFIG_FILE);
   const { resolve, render } = createResolver(plan, places);
   const missing = [];
-  const module = renderDeep(moduleRaw, render, missing);
+  const course = renderDeep(courseRaw, render, missing);
   return {
     plan,
     places,
     config,
-    module,
-    moduleRaw,
+    course,
+    courseRaw,
     planCard: buildPlanCard(plan, places),
     missingTokens: missing,
     resolve,

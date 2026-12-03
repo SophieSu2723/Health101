@@ -1,0 +1,237 @@
+{
+  "_readme": "The onboarding course shown in the demo: two lessons and a quiz. Restructured on Dec 3, 2026 from the planning session's draft module (10 flip cards, one comparison, 3 quiz questions) into lessons, the way an online course is organised. Wording is a draft, not the team's content. Every number, place and phone number is written as a token like {{urgent_care.in_network}} so the UI reads it from data/ instead of hard-coding it. Run npm run check:content after any edit. English only; translations need a native reader.",
+  "id": "course-cornell-tech-shp-2026-27",
+  "title": "Your health plan in 10 minutes",
+  "estimated_minutes": 10,
+  "lessons": [
+    {
+      "id": "where-to-go",
+      "title": "Where to go when you need care",
+      "summary": "The four places you can get care near campus, and when to use each.",
+      "estimated_minutes": 4,
+      "screens": [
+        {
+          "type": "story",
+          "kicker": "The situation",
+          "heading": "It is Saturday night and you have a fever",
+          "text": "You moved to New York three weeks ago. It is 11 PM on Saturday. You feel hot, your throat hurts, and you are not sure how the health system works here. You have the Cornell Student Health Plan. What are your options?",
+          "points_title": "In this lesson",
+          "points": [
+            "The four places a Cornell Tech student can get care",
+            "What each one costs on your plan",
+            "Which number to call at any hour"
+          ],
+          "aside": "Cornell Health's clinic is in Ithaca. At Cornell Tech you use the New York City providers in this lesson."
+        },
+        {
+          "type": "cards",
+          "columns": 2,
+          "heading": "You have four options tonight",
+          "text": "Select each card to see what it costs on your plan and where to go.",
+          "cards": [
+            {
+              "front": "Talk to someone now",
+              "sub": "A phone or video visit. Good for deciding what to do next.",
+              "back": "Cornell Health has a phone line that is open 24 hours: {{anytime.cornell_health_247.phone}}. A health care provider can help you decide what to do next. Your plan also includes Teladoc video visits at any hour."
+            },
+            {
+              "front": "Urgent care",
+              "sub": "A walk-in clinic. Good for things that need attention soon but are not life-threatening.",
+              "back": "Cost on your plan: {{urgent_care.in_network}}. Tests cost extra. One that accepts your plan: {{urgent_care[0].name}}, {{urgent_care[0].address}}, {{urgent_care[0].phone}}. Call first to check that it is open."
+            },
+            {
+              "front": "Primary care",
+              "sub": "A regular doctor visit. Good for things that can wait a day or two.",
+              "back": "Cost on your plan: {{primary_care.in_network}}. Weill Cornell Medicine has several offices. Call {{primary_care[0].phone}} and say you are a Cornell Tech student."
+            },
+            {
+              "front": "Emergency room",
+              "sub": "For life-threatening emergencies.",
+              "back": "Call 911. Cost on your plan: {{emergency_room.in_network}}. The next screen covers emergencies."
+            }
+          ],
+          "footnote": "Health101 does not tell you which option you need. If you think it may be an emergency, call 911."
+        },
+        {
+          "type": "cards",
+          "columns": 3,
+          "heading": "If it is an emergency, call 911 first",
+          "text": "Trouble breathing, chest pain, heavy bleeding or a serious injury are emergencies. This is how your plan works when that happens.",
+          "cards": [
+            {
+              "front": "How much is an ambulance?",
+              "back": "{{ambulance.in_network}} when it is a medically necessary emergency. Do not avoid calling 911 because of cost."
+            },
+            {
+              "front": "What does the emergency room cost?",
+              "back": "{{emergency_room.in_network}}. {{emergency_room.notes}}"
+            },
+            {
+              "front": "Which emergency room is closest to campus?",
+              "back": "Cornell Tech lists {{emergency[nearest].name}} as the closest major emergency center: {{emergency[nearest].address}}, {{emergency[nearest].phone}}."
+            }
+          ]
+        },
+        {
+          "type": "check",
+          "heading": "Quick check",
+          "question": "Your roommate has trouble breathing. What do you do first?",
+          "options": ["Look up the nearest urgent care", "Call 911", "Email the Student Health Benefits Office"],
+          "correct_index": 1,
+          "feedback": "Call 911. Emergency ambulance on your plan: {{ambulance.in_network}}."
+        },
+        {
+          "type": "recap",
+          "heading": "What to remember",
+          "points": [
+            "Not sure what to do? The Cornell Health 24/7 line is {{anytime.cornell_health_247.phone}}.",
+            "Needs attention soon, but not life-threatening: urgent care, {{urgent_care.in_network}}.",
+            "Can wait a day or two: primary care, {{primary_care.in_network}}.",
+            "An emergency: call 911. Ambulance: {{ambulance.in_network}}. Emergency room: {{emergency_room.in_network}}."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what-it-costs",
+      "title": "What care costs on your plan",
+      "summary": "Your copays, your deductible, and how to keep costs low.",
+      "estimated_minutes": 4,
+      "screens": [
+        {
+          "type": "terms",
+          "heading": "Three words you will see on every bill",
+          "text": "Each one comes with a number from your own plan.",
+          "items": [
+            {
+              "term": "Copay",
+              "definition": "{{glossary.copay}}",
+              "on_plan_label": "A doctor visit on your plan",
+              "on_plan": "{{primary_care.in_network}}"
+            },
+            {
+              "term": "Deductible",
+              "definition": "{{glossary.deductible}}",
+              "on_plan_label": "Your deductible, in-network",
+              "on_plan": "{{deductible.in_network}}"
+            },
+            {
+              "term": "Coinsurance",
+              "definition": "{{glossary.coinsurance}}",
+              "on_plan_label": "An x-ray or blood work on your plan",
+              "on_plan": "{{diagnostic_test.in_network}}"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "heading": "Stay in-network when you can",
+          "text": "{{glossary.in_network}} {{glossary.out_of_network}}",
+          "columns": ["What you pay for", "In-network", "Out-of-network"],
+          "rows": [
+            { "label": "Doctor visit", "values": ["{{primary_care.in_network}}", "{{primary_care.out_of_network}}"] },
+            { "label": "Specialist visit", "values": ["{{specialist.in_network}}", "{{specialist.out_of_network}}"] },
+            { "label": "X-ray or blood work", "values": ["{{diagnostic_test.in_network}}", "{{diagnostic_test.out_of_network}}"] },
+            { "label": "Your yearly deductible", "values": ["{{deductible.in_network}}", "{{deductible.out_of_network}}"] }
+          ],
+          "footnote": "To find doctors who are in-network, call the Aetna provider directory line: {{contacts.aetna_provider_line.phone}}."
+        },
+        {
+          "type": "cards",
+          "columns": 2,
+          "heading": "Good to know before you book",
+          "text": "Select each card to see the answer for your plan.",
+          "cards": [
+            {
+              "front": "Do I need a referral to see a specialist?",
+              "back": "No. On this plan you can book a specialist directly. In-network cost: {{specialist.in_network}}."
+            },
+            {
+              "front": "Is dental or eye care covered?",
+              "back": "Adult dental care: {{adult_dental.in_network}}. Routine adult eye care: {{adult_vision.in_network}}. {{adult_dental.notes}}"
+            },
+            {
+              "front": "What is the most I could pay in a year?",
+              "back": "{{glossary.out_of_pocket_limit}} On your plan that limit is {{out_of_pocket_limit.in_network}} in-network."
+            },
+            {
+              "front": "Who do I ask when I am confused about a bill?",
+              "back": "The Student Health Benefits Office: {{contacts.student_health_benefits.phone}} or {{contacts.student_health_benefits.email}}. You can also ask Health101 at any time."
+            }
+          ]
+        },
+        {
+          "type": "check",
+          "heading": "Quick check",
+          "question": "You book a doctor who is out-of-network. What do you pay for the visit?",
+          "options": [
+            "{{primary_care.in_network}}, the same as in-network",
+            "{{primary_care.out_of_network}} instead of {{primary_care.in_network}}",
+            "Nothing. Every doctor costs the same on this plan."
+          ],
+          "correct_index": 1,
+          "feedback": "Out-of-network, a doctor visit is {{primary_care.out_of_network}}, and your deductible is {{deductible.out_of_network}} instead of {{deductible.in_network}}. Call {{contacts.aetna_provider_line.phone}} to check before you book."
+        },
+        {
+          "type": "recap",
+          "heading": "What to remember",
+          "points": [
+            "An in-network doctor or specialist visit: {{primary_care.in_network}}.",
+            "Your deductible: {{deductible.in_network}} in-network, {{deductible.out_of_network}} out-of-network.",
+            "You do not need a referral to see a specialist.",
+            "Adult dental care: {{adult_dental.in_network}}. Routine adult eye care: {{adult_vision.in_network}}.",
+            "Questions about a bill: Student Health Benefits, {{contacts.student_health_benefits.phone}}."
+          ]
+        }
+      ]
+    }
+  ],
+  "quiz": {
+    "title": "Check what you know about your plan",
+    "intro": "Six questions about your own plan. You see the answer after each one, and you can retake the quiz.",
+    "estimated_minutes": 2,
+    "questions": [
+      {
+        "question": "What is your copay for an in-network urgent care visit?",
+        "options": ["{{primary_care.in_network}}", "{{urgent_care.in_network}}", "{{emergency_room.in_network}}"],
+        "correct_index": 1,
+        "feedback": "Urgent care is {{urgent_care.in_network}}. Tests cost extra. One that accepts your plan: {{urgent_care[0].name}}, {{urgent_care[0].address}}."
+      },
+      {
+        "question": "What does an emergency ambulance cost on your plan?",
+        "options": ["{{emergency_room.in_network}}", "{{ambulance.in_network}}", "{{diagnostic_test.in_network}}"],
+        "correct_index": 1,
+        "feedback": "{{ambulance.in_network}}. {{ambulance.notes}} Do not avoid calling 911 because of cost."
+      },
+      {
+        "question": "What is your in-network deductible for the plan year?",
+        "options": ["{{deductible.in_network}}", "{{deductible.out_of_network}}", "{{out_of_pocket_limit.in_network}}"],
+        "correct_index": 0,
+        "feedback": "{{glossary.deductible}} Yours is {{deductible.in_network}} in-network and {{deductible.out_of_network}} out-of-network. {{out_of_pocket_limit.in_network}} is your out-of-pocket limit."
+      },
+      {
+        "question": "Do you need a referral to see a specialist on this plan?",
+        "options": ["Yes, from a primary care doctor", "No, you can book directly", "Only with approval from the international student office"],
+        "correct_index": 1,
+        "feedback": "This plan does not require referrals. An in-network specialist visit is {{specialist.in_network}}."
+      },
+      {
+        "question": "Which number can you call at any hour to talk to a health care provider?",
+        "options": [
+          "Cornell Health 24/7 line, {{anytime.cornell_health_247.phone}}",
+          "Student Health Benefits Office, {{contacts.student_health_benefits.phone}}",
+          "Aetna provider directory line, {{contacts.aetna_provider_line.phone}}"
+        ],
+        "correct_index": 0,
+        "feedback": "The Cornell Health 24/7 line connects you to a health care provider by phone at any hour. Student Health Benefits answers plan and billing questions. The Aetna line helps you find in-network doctors."
+      },
+      {
+        "kind": "scenario",
+        "question": "You sprain your ankle on Sunday afternoon. It hurts, but you can walk. Which option has the lowest copay and can see you today?",
+        "options": ["Emergency room", "Urgent care", "Wait for a specialist"],
+        "correct_index": 1,
+        "feedback": "Urgent care takes walk-ins. Cost: {{urgent_care.in_network}}. An x-ray would cost extra ({{diagnostic_test.in_network}})."
+      }
+    ]
+  }
+}

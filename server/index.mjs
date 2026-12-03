@@ -24,6 +24,7 @@ if (data.missingTokens.length) {
   console.error("The UI will show these as 'not on file'. Fix the content or the data before the demo.");
 }
 const STUDENT_ID = data.config.student.id;
+const LESSON_IDS = data.courseRaw.lessons.map((l) => l.id);
 
 // Framing rules from docs/CANVAS_EMBED.md: no X-Frame-Options, Canvas may frame us.
 const BASE_HEADERS = {
@@ -98,7 +99,7 @@ routes.set("GET /api/bootstrap", (req, res) => {
     mode: MODE,
     student: data.config.student,
     courseTitle: data.config.course_title,
-    module: data.module,
+    course: data.course,
     planCard: data.planCard,
     missingTokens: data.missingTokens,
     progress: getProgress(STUDENT_ID),
@@ -108,7 +109,7 @@ routes.set("GET /api/bootstrap", (req, res) => {
 routes.set("GET /api/progress", (req, res) => sendJson(res, 200, getProgress(STUDENT_ID)));
 
 routes.set("POST /api/progress", async (req, res) => {
-  sendJson(res, 200, updateProgress(STUDENT_ID, await readBody(req)));
+  sendJson(res, 200, updateProgress(STUDENT_ID, await readBody(req), LESSON_IDS));
 });
 
 routes.set("POST /api/reset", (req, res) => sendJson(res, 200, resetProgress(STUDENT_ID)));
@@ -119,8 +120,22 @@ if (existsSync(fileURLToPath(new URL("./qa.mjs", import.meta.url)))) {
   register(routes, context);
 }
 
+// A request must never be able to stop the app in the middle of a demo.
+process.on("uncaughtException", (err) => console.error(`Unexpected error, still running: ${err?.stack ?? err}`));
+process.on("unhandledRejection", (err) => console.error(`Unexpected rejection, still running: ${err?.stack ?? err}`));
+
+function pathOf(req) {
+  try {
+    // Leading slashes are collapsed first: "//" alone is not a valid relative URL.
+    return new URL(String(req.url ?? "/").replace(/^\/+/, "/"), "http://local").pathname;
+  } catch {
+    return null;
+  }
+}
+
 const server = createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, "http://local");
+  const pathname = pathOf(req);
+  if (pathname === null) return sendJson(res, 400, { error: "Bad request" });
   try {
     const handler = routes.get(`${req.method} ${pathname}`);
     if (handler) return await handler(req, res);
@@ -132,6 +147,12 @@ const server = createServer(async (req, res) => {
     if (!res.headersSent) sendJson(res, err.status ?? 500, { error: err.status ? err.message : "Server error" });
     else res.end();
   }
+});
+
+// Not being able to listen at all (for example the port is taken) is still a reason to stop.
+server.on("error", (err) => {
+  console.error(`Health101 could not start on port ${PORT}: ${err.message}`);
+  process.exit(1);
 });
 
 server.listen(PORT, "127.0.0.1", () => {

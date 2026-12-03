@@ -1,26 +1,33 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getBootstrap, getProgress, saveProgress, resetDemo } from "./api.js";
 import { strings } from "./strings.js";
-import { AppContext, Check } from "./ui.jsx";
+import { AppContext, Check, ChatIcon } from "./ui.jsx";
 import Welcome from "./Welcome.jsx";
-import Module from "./Module.jsx";
+import Lesson from "./Lesson.jsx";
+import Quiz from "./Quiz.jsx";
 import PlanCard from "./PlanCard.jsx";
 import Ask from "./Ask.jsx";
 
-const ROUTES = ["welcome", "module", "plan", "ask"];
-
-function readRoute() {
-  const r = window.location.hash.replace(/^#\/?/, "");
-  return ROUTES.includes(r) ? r : "welcome";
+// Course pages have an address each. The chat is not a course page: it opens over
+// whatever page the student is on and closes back to it.
+function readHash() {
+  const [page, id] = window.location.hash.replace(/^#\/?/, "").split("/");
+  if (page === "ask") return { ask: true };
+  if (page === "lesson" && id) return { page: "lesson", id };
+  if (page === "quiz" || page === "plan") return { page };
+  return { page: "welcome" };
 }
+const hashFor = (r) => (r.page === "lesson" ? `/lesson/${r.id}` : `/${r.page}`);
 
 export default function App() {
   const [boot, setBoot] = useState(null);
   const [error, setError] = useState(false);
   const [progress, setProgress] = useState(null);
-  const [route, setRoute] = useState(readRoute);
-  // The conversation lives in memory only. It is gone when the page is closed or reloaded.
-  const [chat, setChat] = useState([]);
+  const [route, setRoute] = useState(() => {
+    const r = readHash();
+    return r.ask ? { page: "welcome" } : r;
+  });
+  const [chatOpen, setChatOpen] = useState(() => Boolean(readHash().ask));
   const s = strings.en;
 
   useEffect(() => {
@@ -33,18 +40,35 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onHash = () => setRoute(readRoute());
+    const onHash = () => {
+      const r = readHash();
+      if (r.ask) return setChatOpen(true);
+      setChatOpen(false);
+      setRoute(r);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   const go = useCallback((r) => {
-    window.location.hash = `/${r}`;
-    document.querySelector(".content")?.scrollTo(0, 0);
+    window.location.hash = hashFor(r);
+    document.querySelector(".main")?.scrollTo(0, 0);
   }, []);
+  const openChat = useCallback(() => {
+    window.location.hash = "/ask";
+  }, []);
+  const closeChat = useCallback(() => {
+    window.location.hash = hashFor(route);
+  }, [route]);
 
   const record = useCallback((patch) => {
     saveProgress(patch)
+      .then(setProgress)
+      .catch(() => {});
+  }, []);
+
+  const refreshProgress = useCallback(() => {
+    getProgress()
       .then(setProgress)
       .catch(() => {});
   }, []);
@@ -54,17 +78,10 @@ export default function App() {
     resetDemo()
       .then((p) => {
         setProgress(p);
-        setChat([]);
-        go("welcome");
+        go({ page: "welcome" });
       })
       .catch(() => {});
   }, [go, s]);
-
-  const refreshProgress = useCallback(() => {
-    getProgress()
-      .then(setProgress)
-      .catch(() => {});
-  }, []);
 
   const ctx = useMemo(() => ({ mode: boot?.mode ?? "demo", s }), [boot, s]);
 
@@ -90,55 +107,134 @@ export default function App() {
     );
   }
 
-  const done = {
-    module: Boolean(progress.moduleCompletedAt),
-    plan: Boolean(progress.planCardViewedAt),
-    ask: progress.questionsAsked > 0,
-  };
-  const { planCard, student } = boot;
+  const { course, planCard, student } = boot;
+  const lessons = course.lessons;
+  const lessonIndex = route.page === "lesson" ? lessons.findIndex((l) => l.id === route.id) : -1;
+  const page = route.page === "lesson" && lessonIndex < 0 ? "welcome" : route.page;
+
+  // The course in order: every lesson, then the quiz, then the plan card.
+  const items = [
+    ...lessons.map((l, i) => ({
+      key: `lesson:${l.id}`,
+      route: { page: "lesson", id: l.id },
+      label: s.rail.lesson(i + 1),
+      title: l.title,
+      meta: s.rail.minutes(l.estimated_minutes),
+      done: Boolean(progress.lessons[l.id]),
+    })),
+    { key: "quiz", route: { page: "quiz" }, label: s.rail.quiz, title: course.quiz.title, meta: s.rail.minutes(course.quiz.estimated_minutes), done: Boolean(progress.quiz) },
+    { key: "plan", route: { page: "plan" }, label: s.rail.planCard, title: null, meta: null, done: Boolean(progress.planCardViewedAt) },
+  ];
+  const currentKey = page === "lesson" ? `lesson:${route.id}` : page;
+  const doneCount = items.filter((i) => i.done).length;
+  const nextUp = items.find((i) => !i.done) ?? null;
+  const onboarded = Boolean(progress.quiz);
+  const currentTitle =
+    page === "welcome" ? s.rail.overview : page === "lesson" ? s.rail.lesson(lessonIndex + 1) : page === "quiz" ? s.rail.quiz : s.rail.planCard;
+  const initials = student.name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <AppContext.Provider value={ctx}>
-      <div className="app">
-        <header className="topbar">
-          <button className="brand" onClick={() => go("welcome")} aria-label={`${s.brand}, home`}>
-            <span className="brand-mark" aria-hidden="true">
-              H
-            </span>
-            <span className="brand-text">
-              <strong>{s.brand}</strong>
-              <span className="brand-sub">
-                {planCard.campus.replace(/\s*\(.*\)$/, "")} · {planCard.planYear}
+      <div className={`app ${onboarded ? "has-help" : ""}`}>
+        {/* The course stays mounted while the chat is open, so the student returns to the same screen. */}
+        <div className="course" hidden={chatOpen}>
+          <aside className="rail">
+            <button className="brand" onClick={() => go({ page: "welcome" })} aria-label={`${s.brand}, ${s.rail.overview}`}>
+              <span className="brand-mark" aria-hidden="true">
+                H
               </span>
-            </span>
-          </button>
-          <nav className="steps" aria-label="Progress">
-            {["module", "plan", "ask"].map((key, i) => (
-              <button
-                key={key}
-                className={`step ${route === key ? "current" : ""} ${done[key] ? "done" : ""}`}
-                aria-current={route === key ? "step" : undefined}
-                onClick={() => go(key)}
-              >
-                <span className="step-num" aria-hidden="true">
-                  {done[key] ? <Check /> : i + 1}
-                </span>
-                <span className="step-label">{s.steps[key]}</span>
-                {done[key] && <span className="sr-only">, {s.stepDone}</span>}
-              </button>
-            ))}
-          </nav>
-          <span className="who" title={`${student.program}, ${student.campus}`}>
-            {student.name}
-          </span>
-        </header>
+              <span className="brand-text">
+                <strong>{s.brand}</strong>
+                <span className="brand-sub">{course.title}</span>
+              </span>
+            </button>
 
-        <main className={`content route-${route}`}>
-          {route === "welcome" && <Welcome boot={boot} progress={progress} go={go} onReset={onReset} />}
-          {route === "module" && <Module module={boot.module} progress={progress} record={record} go={go} />}
-          {route === "plan" && <PlanCard card={planCard} record={record} go={go} />}
-          {route === "ask" && <Ask chat={chat} setChat={setChat} onAnswered={refreshProgress} />}
-        </main>
+            <div className="rail-progress">
+              <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={doneCount} aria-label={s.rail.progress(doneCount, items.length)}>
+                <span style={{ width: `${(doneCount / items.length) * 100}%` }} />
+              </div>
+              <p>{s.rail.progress(doneCount, items.length)}</p>
+            </div>
+
+            <nav className="outline" aria-label={s.rail.outline}>
+              <button className={`outline-item overview ${page === "welcome" ? "current" : ""}`} aria-current={page === "welcome" ? "page" : undefined} onClick={() => go({ page: "welcome" })}>
+                <span className="outline-text">
+                  <strong>{s.rail.overview}</strong>
+                </span>
+              </button>
+              {items.map((item, i) => (
+                <button
+                  key={item.key}
+                  className={`outline-item ${currentKey === item.key ? "current" : ""} ${item.done ? "done" : ""}`}
+                  aria-current={currentKey === item.key ? "page" : undefined}
+                  onClick={() => go(item.route)}
+                >
+                  <span className="outline-num" aria-hidden="true">
+                    {item.done ? <Check /> : i + 1}
+                  </span>
+                  <span className="outline-text">
+                    <span className="outline-label">
+                      {item.label}
+                      {item.meta && <span className="outline-meta"> · {item.meta}</span>}
+                      {item.done && <span className="sr-only">, {s.rail.done}</span>}
+                    </span>
+                    {item.title && <strong>{item.title}</strong>}
+                  </span>
+                </button>
+              ))}
+            </nav>
+
+            <div className="rail-foot">
+              <p className="rail-campus">
+                <span>{s.rail.campus}</span>
+                <strong>{planCard.campus}</strong>
+              </p>
+              <p className="rail-user" title={s.rail.signedIn}>
+                <span className="avatar" aria-hidden="true">
+                  {initials}
+                </span>
+                <span>
+                  <span className="sr-only">{s.rail.signedIn} </span>
+                  {student.name}
+                </span>
+              </p>
+            </div>
+          </aside>
+
+          <main className="main">
+            {page === "welcome" && <Welcome boot={boot} items={items} nextUp={nextUp} doneCount={doneCount} go={go} onReset={onReset} />}
+            {page === "lesson" && (
+              <Lesson
+                key={route.id}
+                lesson={lessons[lessonIndex]}
+                number={lessonIndex + 1}
+                total={lessons.length}
+                onFinish={() => {
+                  record({ lessonCompleted: route.id });
+                  go(lessonIndex + 1 < lessons.length ? { page: "lesson", id: lessons[lessonIndex + 1].id } : { page: "quiz" });
+                }}
+                onExit={() => go(lessonIndex > 0 ? { page: "lesson", id: lessons[lessonIndex - 1].id } : { page: "welcome" })}
+              />
+            )}
+            {page === "quiz" && <Quiz quiz={course.quiz} last={progress.quiz} record={record} go={go} />}
+            {page === "plan" && <PlanCard card={planCard} record={record} />}
+          </main>
+
+          {onboarded && (
+            <button className="help-button" onClick={openChat}>
+              <ChatIcon />
+              {s.ask.button}
+            </button>
+          )}
+        </div>
+
+        {/* Mounted only while open: closing it throws the conversation away. */}
+        {chatOpen && <Ask student={student} planCard={planCard} backTo={currentTitle} onClose={closeChat} onAnswered={refreshProgress} />}
       </div>
     </AppContext.Provider>
   );

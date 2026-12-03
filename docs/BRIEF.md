@@ -40,6 +40,9 @@ Purpose: everything needed to build the Health101 demo end to end by Friday Dec 
   - Mobile app. A narrow responsive layout is enough to show the phone view.
 
 ### Screens
+
+> **Changed on Dec 3, 2026 at Jovian's direction.** The list below is the original brief. The app is now an online course sized for the 800px Canvas page iframe: an overview, two lessons, a quiz about the student's own plan, the plan card, and a help chat that opens from an "Ask Health101" button after the quiz. The content file is `content/course-cornell-tech-shp-2026-27.json`. `README.md` has the current demo path.
+
 - **Welcome**
   - Demo student name and school from config, not from Canvas
   - Progress indicator: Module, Plan card, Ask

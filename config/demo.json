@@ -1,12 +1,9 @@
 {
-  "_readme": "Demo settings. The student is fictional. School, plan and all figures come from data/, not from here.",
+  "_readme": "Demo settings. The student shown is the presenter. School, campus, plan and all figures come from data/, not from here.",
   "student": {
-    "id": "demo-mei-chen",
-    "name": "Mei Chen",
-    "first_name": "Mei",
-    "program": "MEng CS",
-    "campus": "Cornell Tech",
-    "arrival": "August 2026"
+    "id": "demo-student",
+    "name": "Jovian Wang",
+    "first_name": "Jovian"
   },
   "course_title": "Cornell Tech Pre-Arrival Checklist (Demo)"
 }

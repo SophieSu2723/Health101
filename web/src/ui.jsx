@@ -12,7 +12,7 @@ export function Fact({ f, as: Tag = "span", className = "" }) {
   if (f.missing) return <span className="missing">{s.notOnFile}</span>;
   const showCheck = mode === "dev" && !f.verified && !f.definition;
   return (
-    <Tag className={`fact ${className}`.trim()} data-file={f.file} data-path={f.path} title={`${f.file} : ${f.path}`}>
+    <Tag className={["fact", f.value.length > 60 ? "long" : "", className].filter(Boolean).join(" ")}data-file={f.file} data-path={f.path} title={`${f.file} : ${f.path}`}>
       {f.value}
       {showCheck && (
         <span className="unverified" title={s.unverifiedHint}>
@@ -54,5 +54,56 @@ export function Check() {
     <svg className="check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
       <path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+export function ChatIcon() {
+  return (
+    <svg className="chat-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v8a1.5 1.5 0 0 1-1.5 1.5H9l-3.6 3v-3h-.9A1.5 1.5 0 0 1 3 12.5z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function BackIcon() {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <path d="M11.5 4.5L6 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// One question with instant feedback. Used by the quick checks inside lessons and by the quiz.
+export function Question({ q, picked, onPick, labels }) {
+  const answered = picked !== null && picked !== undefined;
+  const right = answered && picked === q.correct_index;
+  return (
+    <div className="question">
+      <h2 className="question-text">
+        <Rich parts={q.question} />
+      </h2>
+      <div className="options" role="group">
+        {q.options.map((opt, i) => {
+          const state = !answered ? "" : i === q.correct_index ? "correct" : i === picked ? "wrong" : "dim";
+          return (
+            <button key={i} className={`option ${state}`} disabled={answered} onClick={() => onPick(i)}>
+              <span className="option-mark" aria-hidden="true">
+                {answered && i === q.correct_index ? <Check /> : String.fromCharCode(65 + i)}
+              </span>
+              <span>
+                <Rich parts={opt} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="feedback-slot" aria-live="polite">
+        {answered && (
+          <p className={`feedback ${right ? "right" : "wrong"}`}>
+            <strong>{right ? labels.correct : labels.incorrect}</strong> <Rich parts={q.feedback} />
+          </p>
+        )}
+      </div>
+    </div>
   );
 }

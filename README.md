@@ -1,9 +1,10 @@
 # Health101
 
 A school-specific "Health Insurance 101" for new international students. This branch
-(`jovian/canvas-demo`) holds the live demo app: a welcome screen, one scenario module, a plan
-card and a plan-aware Q&A, shown inside a Canvas course. Sophie's phone prototype is unchanged
-in `health101-web-demo/`.
+(`jovian/canvas-demo`) holds the live demo app, shown inside a Canvas course: a short online
+course about the student's own health plan (two lessons and a quiz), a plan card to keep, and
+a plan-aware help chat that opens from an "Ask Health101" button once onboarding is done.
+Sophie's phone prototype is unchanged in `health101-web-demo/`.
 
 The demo runs on one laptop and is driven by one person. It is not a hosted service.
 
@@ -36,7 +37,7 @@ Settings live in `.env.local` (untracked). Copy `.env.example` to start. The def
 
 ## If the Q&A shows an error
 
-The chat page shows "The Q&A is not connected right now", or an answer is replaced by a short
+The chat shows "Health101 is not connected right now", or an answer is replaced by a short
 message with the Student Health Benefits contact, and the start-up window says "the Q&A is NOT
 ready".
 
@@ -45,7 +46,7 @@ ready".
 3. Make sure no `ANTHROPIC_API_KEY` is set. The app ignores it on purpose and warns at start-up.
 4. Run `npm run demo -- --restart` and wait for "Health101 is ready".
 
-The rest of the app (welcome, module, plan card) does not need the Q&A and keeps working.
+The rest of the app (overview, lessons, quiz, plan card) does not need the Q&A and keeps working.
 
 ## Live pitch checklist
 
@@ -59,34 +60,54 @@ Before leaving for the pitch:
 
 - [ ] Laptop on its charger, lid open, not set to sleep or hibernate when plugged in.
 - [ ] Tailscale connected on the laptop. `npm run demo` running and showing "Health101 is ready".
-- [ ] "Reset demo" clicked on the welcome screen so progress starts empty.
+- [ ] "Reset demo" clicked on the overview page so progress starts empty.
 
 In the room, on the Mac:
 
 - [ ] On wifi, Tailscale connected (the same account as the laptop).
-- [ ] Open the Canvas module item once before presenting. The first page load also wakes the Q&A,
+- [ ] Open the Canvas page once before presenting. The first page load also wakes the Q&A,
       so the first answer on stage starts in about a second.
 - [ ] If the embedded page stays blank: open the Serve address directly in a new tab. If that
       also fails, Tailscale is disconnected on one of the two machines. Play the recording.
 
 ## Demo path
 
-1. Canvas course, module item "Health101: Your Health Plan in 10 Minutes".
-2. Welcome: greets Mei Chen (a fictional student), school and plan year, Continue.
-3. Module: "It is Saturday night and you have a fever". Scenario, 10 flip cards, a comparison
-   of the four places to get care, and a 3-question quiz.
-4. Plan card: costs for common visits, deductible, urgent care, emergency room, phone numbers.
-5. Ask Health101: "How much is an ambulance?" and "I twisted my ankle, where should I go and
-   what will it cost?" The starter buttons ask these with one click.
+1. Canvas course, the page that embeds Health101 in an 800px tall iframe.
+2. Overview: greets the demo student by name, shows "Your campus is" and "Your plan is", and
+   lists what is inside. The left rail shows the course outline, progress and the campus on
+   every page.
+3. Lesson 1, "Where to go when you need care": a Saturday night fever story, the four places
+   to get care as flip cards, the emergency cards, a quick check and a recap.
+4. Lesson 2, "What care costs on your plan": copay, deductible and coinsurance with the plan's
+   own figures, in-network next to out-of-network, things to know before booking, a quick
+   check and a recap.
+5. Quiz: six questions about the student's own plan. One of them is a scenario.
+6. After the quiz the "Ask Health101" button appears at the bottom right of every page.
+7. Plan card: costs for common visits, deductible, where to go, who to call.
+8. Ask Health101: the button opens a chat over the page. The three starter buttons ask about a
+   twisted ankle, a fever on Saturday night (in Chinese) and the cost of a Teladoc visit.
+   "Back to ..." returns to the exact page the student was on. Opening the chat again starts a
+   new conversation.
+
+To jump straight to the chat without doing the quiz, add `#/ask` to the address.
 
 Progress is saved on the laptop in `var/state.json`, so it survives a restart. "Reset demo" on
-the welcome screen clears it.
+the overview page clears it.
+
+### Sized for the Canvas page iframe
+
+A Canvas page gives the embed a frame 800px tall. Every course page is laid out to fit that
+frame with no scrollbar of its own, so the only scrollbar is the Canvas page's. This was
+measured on all 31 screen states (cards turned, questions answered) at frame widths from 920
+to 1280px. Below about 900px wide a page can run a little long and scrolls inside the frame.
+Only the chat scrolls by design, and only its message list.
 
 ## Rules the app follows
 
 - **No invented plan facts.** Every amount, address and phone number on screen comes from
-  `data/`. Module text uses `{{tokens}}` that the server fills from the data files, and
-  `npm run check:content` fails if a token has no matching fact. The Q&A is given only the two
+  `data/`. Lesson and quiz text uses `{{tokens}}` that the server fills from the data files, and
+  `npm run check:content` fails if a token has no matching fact. Wrong answers in the quiz are
+  other real values from the plan, never made-up numbers. The Q&A is given only the two
   data files and is told to say "Health101 does not have that yet" plus the Student Health
   Benefits contact when a fact is missing.
 - **All plan facts are still marked unverified.** `docs/SOURCES.md` lists where each came from
@@ -95,7 +116,8 @@ the welcome screen clears it.
 - **Navigation, not diagnosis.** The Q&A lists options and costs. It does not say what someone
   has, what to take, or which option fits.
 - **Emergencies first.** Signs of a life-threatening situation get "call 911" on the first line.
-- **No personal medical data stored.** Chat text lives in the browser tab and is gone on reload.
+- **No personal medical data stored.** Chat text lives in the open chat and is gone when the chat
+  is closed or the page reloads.
   `var/qa-log.jsonl` keeps a topic label and whether the question was answered, nothing else.
   The Agent SDK is run with session saving off.
 - **The Q&A runs on a personal Claude plan, locally.** Never publish this app with
@@ -105,7 +127,7 @@ the welcome screen clears it.
 ## Checks
 
 ```
-npm run check:content          # every {{token}} in the module resolves to a fact in data/
+npm run check:content          # every {{token}} in the course resolves to a fact in data/
 npm run golden                 # the 14 questions from docs/QA_BEHAVIOR.md, answers printed
 npm run golden -- --grade      # same, plus a first-pass PASS/FAIL from a second model
 npm run golden -- --only 7     # one question
@@ -120,19 +142,19 @@ first line without 911. The grade is a first pass. A person should still read th
 | Path | What it is |
 |---|---|
 | `data/` | Plan facts and care locations. The only source of numbers, places and phones. |
-| `content/` | The scenario module, written with `{{tokens}}` instead of numbers. |
-| `config/demo.json` | The fictional demo student and the course title. |
+| `content/` | The course: lessons and quiz, written with `{{tokens}}` instead of numbers. |
+| `config/demo.json` | The demo student's name and the course title. |
 | `server/index.mjs` | One Node server on `127.0.0.1`: built front end plus a small JSON API. |
-| `server/data.mjs` | Loads the data, fills module tokens, builds the plan card. |
+| `server/data.mjs` | Loads the data, fills course tokens, builds the plan card. |
 | `server/qa.mjs` | The Q&A: system prompt, Claude Agent SDK call, streaming, fallback, log. |
 | `server/state.mjs` | Progress for the demo student in `var/state.json`. |
-| `web/src/` | React front end (Vite). Screens: Welcome, Module, PlanCard, Ask. |
+| `web/src/` | React front end (Vite): `App` (rail and routes), `Welcome`, `Lesson`, `Quiz`, `PlanCard`, `Ask` (the chat). |
 | `scripts/` | `demo.mjs` (start), `check-content.mjs`, `golden.mjs`. |
 | `spikes/` | The two M0 spikes, kept for reference. |
 
 The server sends `Content-Security-Policy: frame-ancestors` for Canvas and no `X-Frame-Options`,
-so Canvas can frame it. The app fills the frame it is given and scrolls inside itself, so there
-is one scrollbar, and the chat input stays pinned at the bottom.
+so Canvas can frame it. The app fills the frame it is given. Course pages fit the frame, and in
+the chat the input stays pinned at the bottom while the messages scroll.
 
 ## Measured results (Dec 2, 2026)
 
@@ -162,4 +184,5 @@ reply fails too, the chat shows the fallback message with the Student Health Ben
 ## Not built
 
 The optional items in `docs/BRIEF.md` are not built: the staff view, the language switch (the
-Q&A already answers in the language of the question), and the video slot.
+overview says other languages are coming, and the Q&A already answers in the language of the
+question), and the video slot.

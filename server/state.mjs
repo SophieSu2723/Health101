@@ -7,7 +7,17 @@ import { fileURLToPath } from "node:url";
 const DIR = fileURLToPath(new URL("../var/", import.meta.url));
 const FILE = DIR + "state.json";
 
-const empty = () => ({ moduleCompletedAt: null, quiz: null, planCardViewedAt: null, questionsAsked: 0 });
+// lessons: { "<lesson id>": "<time completed>" }   quiz: { correct, total, completedAt }
+const empty = () => ({ lessons: {}, quiz: null, planCardViewedAt: null, questionsAsked: 0 });
+const shape = (saved) => {
+  const e = empty();
+  return {
+    lessons: saved?.lessons && typeof saved.lessons === "object" ? saved.lessons : e.lessons,
+    quiz: saved?.quiz?.completedAt ? saved.quiz : e.quiz,
+    planCardViewedAt: saved?.planCardViewedAt ?? e.planCardViewedAt,
+    questionsAsked: Number.isInteger(saved?.questionsAsked) ? saved.questionsAsked : e.questionsAsked,
+  };
+};
 
 function readAll() {
   try {
@@ -25,16 +35,19 @@ function writeAll(all) {
 }
 
 export function getProgress(studentId) {
-  return { ...empty(), ...(readAll().students[studentId] ?? {}) };
+  return shape(readAll().students[studentId]);
 }
 
-export function updateProgress(studentId, patch) {
+// lessonIds: the lessons that exist, so a made-up id is never stored.
+export function updateProgress(studentId, patch, lessonIds = []) {
   const all = readAll();
-  const cur = { ...empty(), ...(all.students[studentId] ?? {}) };
+  const cur = shape(all.students[studentId]);
   const now = new Date().toISOString();
-  if (patch.moduleCompleted === true && !cur.moduleCompletedAt) cur.moduleCompletedAt = now;
+  if (typeof patch.lessonCompleted === "string" && lessonIds.includes(patch.lessonCompleted) && !cur.lessons[patch.lessonCompleted]) {
+    cur.lessons[patch.lessonCompleted] = now;
+  }
   if (patch.quiz && Number.isInteger(patch.quiz.correct) && Number.isInteger(patch.quiz.total)) {
-    cur.quiz = { correct: patch.quiz.correct, total: patch.quiz.total };
+    cur.quiz = { correct: patch.quiz.correct, total: patch.quiz.total, completedAt: cur.quiz?.completedAt ?? now };
   }
   if (patch.planCardViewed === true && !cur.planCardViewedAt) cur.planCardViewedAt = now;
   if (patch.questionAsked === true) cur.questionsAsked += 1;
