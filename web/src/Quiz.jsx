@@ -3,8 +3,11 @@ import { Check, Question, Rich, useApp } from "./ui.jsx";
 
 // The quiz is its own page of the course. Finishing it completes onboarding,
 // which is what makes the "Ask Health101" button appear on every page.
+// With the presenter shortcut on (config/demo.json), the dots at the top jump to any question.
+// A question passed over that way is left out of the result, so the score only counts the
+// questions that were answered.
 export default function Quiz({ quiz, last, record, go }) {
-  const { s } = useApp();
+  const { s, skipAhead } = useApp();
   const t = s.quiz;
   const questions = quiz.questions;
   const [stage, setStage] = useState(last ? "done" : "intro"); // intro | question | done
@@ -24,8 +27,9 @@ export default function Quiz({ quiz, last, record, go }) {
   };
   const next = () => {
     if (idx + 1 < questions.length) return setIdx(idx + 1);
+    const answered = questions.filter((_, i) => picks[i] !== undefined && picks[i] !== null);
     const correct = questions.filter((q, i) => picks[i] === q.correct_index).length;
-    const r = { correct, total: questions.length };
+    const r = { correct, total: answered.length };
     setResult(r);
     record({ quiz: r });
     setStage("done");
@@ -43,7 +47,9 @@ export default function Quiz({ quiz, last, record, go }) {
         {stage === "question" && (
           <ol className="dots" aria-label={t.questionOf(idx + 1, questions.length)}>
             {questions.map((_, i) => (
-              <li key={i} className={i === idx ? "current" : i < idx ? "seen" : ""} />
+              <li key={i} className={i === idx ? "current" : i < idx ? "seen" : ""}>
+                {skipAhead && <button aria-label={t.goToQuestion(i + 1, questions.length)} aria-current={i === idx ? "step" : undefined} onClick={() => setIdx(i)} />}
+              </li>
             ))}
           </ol>
         )}

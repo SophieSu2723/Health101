@@ -120,8 +120,9 @@ To jump straight to the chat without doing the quiz, add `#/ask` to the address.
 - **Progress dots at the top right of a lesson:** each dot opens that screen, forwards or
   backwards. "Continue" still waits for cards and quick checks on the screen you land on; use
   the next dot to pass it.
-- **Not skippable:** the dots inside the quiz. Skipping a question there would count as a wrong
-  answer and show a low score.
+- **Progress dots at the top right of the quiz:** each dot opens that question. A question
+  passed over is left out of the result, so skipping to the last question and answering it
+  shows "1 of 1", not "1 of 6". The last question still has to be answered to finish.
 - **To turn it off:** set `"skip_ahead"` to `false` and restart. The server then ignores skip
   requests and the dots are not clickable.
 
