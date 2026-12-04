@@ -6,6 +6,7 @@ import { GroupMap } from "./PlaceMap.jsx";
 // a table, a quick check, a recap) are shown one at a time, so each fits the frame without
 // scrolling. A screen with something to do (cards, a question) must be finished before
 // "Continue" works, the way an online course works. A finished lesson can be reviewed freely.
+// With the presenter shortcut on (config/demo.json), the dots at the top jump to any screen.
 
 function FlipCard({ card, seen, onSeen }) {
   const { s } = useApp();
@@ -399,7 +400,7 @@ function Screen({ screen, picked, onPick, turned, onTurn }) {
 }
 
 export default function Lesson({ lesson, number, total, completed, homeNote, onFinish, onExit }) {
-  const { s } = useApp();
+  const { s, skipAhead } = useApp();
   const l = s.lesson;
   const [idx, setIdx] = useState(0);
   const [picks, setPicks] = useState({}); // answers to this lesson's quick checks, by screen
@@ -433,7 +434,9 @@ export default function Lesson({ lesson, number, total, completed, homeNote, onF
         </div>
         <ol className="dots" aria-label={l.screenOf(idx + 1, screens.length)}>
           {screens.map((_, i) => (
-            <li key={i} className={i === idx ? "current" : i < idx ? "seen" : ""} />
+            <li key={i} className={i === idx ? "current" : i < idx ? "seen" : ""}>
+              {skipAhead && <button aria-label={l.goToScreen(i + 1, screens.length)} aria-current={i === idx ? "step" : undefined} onClick={() => setIdx(i)} />}
+            </li>
           ))}
         </ol>
       </header>

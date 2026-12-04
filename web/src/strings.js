@@ -74,6 +74,7 @@ export const strings = {
     lesson: {
       eyebrow: (n, total, minutes) => `Lesson ${n} of ${total} · about ${minutes} minutes`,
       screenOf: (i, n) => `${i} of ${n}`,
+      goToScreen: (i, n) => `Go to screen ${i} of ${n}`,
       back: "Back",
       next: "Continue",
       finish: "Finish lesson",

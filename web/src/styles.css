@@ -133,6 +133,11 @@ h1:focus { outline: none; }
 .dots li { width: 26px; height: 6px; border-radius: 3px; background: #cdd5de; }
 .dots li.seen { background: #86a9d2; }
 .dots li.current { background: var(--blue); }
+/* Presenter shortcut: each dot is a button with a larger click area than the bar itself. */
+.dots li { position: relative; }
+.dots li button { position: absolute; inset: -9px -3px; border: 0; padding: 0; background: none; border-radius: 6px; cursor: pointer; }
+.dots li:has(button:hover):not(.current) { background: #5f8cc2; }
+.dots li button:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
 .screen { flex: 1; display: flex; flex-direction: column; gap: 12px; padding-top: 6px; min-height: 0; }
 .screen.narrow { max-width: 680px; }
 .screen-title { font-size: 20px; line-height: 1.25; }

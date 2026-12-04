@@ -108,6 +108,21 @@ every quick check answered. A lesson that is already finished can be paged throu
 
 To jump straight to the chat without doing the quiz, add `#/ask` to the address.
 
+**Skipping ahead in the pitch.** This is a presenter shortcut, on for the demo only
+(`"skip_ahead": true` in `config/demo.json`). The real product is not skippable.
+
+- **Course outline (left rail, and the list on the overview page):** opening a later item marks
+  everything before it as done. Opening "Your plan card" with the quiz not taken marks the quiz
+  as passed over, with no score, so the "Ask Health101" button appears. The quiz can still be
+  taken afterwards.
+- **Progress dots at the top right of a lesson:** each dot opens that screen, forwards or
+  backwards. "Continue" still waits for cards and quick checks on the screen you land on; use
+  the next dot to pass it.
+- **Not skippable:** the dots inside the quiz. Skipping a question there would count as a wrong
+  answer and show a low score.
+- **To turn it off:** set `"skip_ahead"` to `false` and restart. The server then ignores skip
+  requests and the dots are not clickable.
+
 Progress is saved on the laptop in `var/state.json`, so it survives a restart. The home country
 and language choices are saved with it. "Reset demo" on the overview page clears all of it.
 

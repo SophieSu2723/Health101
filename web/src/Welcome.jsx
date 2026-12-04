@@ -1,7 +1,7 @@
 import { Fact, useApp } from "./ui.jsx";
 
 // The course overview: who it is for, which campus and plan it covers, and what is inside.
-export default function Welcome({ boot, items, nextUp, doneCount, go, onReset, prefs, onPrefs }) {
+export default function Welcome({ boot, items, nextUp, doneCount, go, open, onReset, prefs, onPrefs }) {
   const { s } = useApp();
   const w = s.welcome;
   const { student, planCard, course, courseTitle } = boot;
@@ -89,7 +89,7 @@ export default function Welcome({ boot, items, nextUp, doneCount, go, onReset, p
         <ol className="inside-list">
           {items.map((item, i) => (
             <li key={item.key}>
-              <button className={`inside-item ${item.done ? "done" : ""}`} onClick={() => go(item.route)}>
+              <button className={`inside-item ${item.done ? "done" : ""}`} onClick={() => open(item)}>
                 <span className="inside-num" aria-hidden="true">
                   {i + 1}
                 </span>

@@ -31,6 +31,7 @@ const LESSON_IDS = data.courseRaw.lessons.map((l) => l.id);
 const PREFS_ALLOWED = {
   countries: ["", "US", "other", ...data.bridges.map((b) => b.code)],
   languages: ["en", ...data.bridges.map((b) => b.language)],
+  skipAhead: data.config.skip_ahead === true, // presenter shortcut, see config/demo.json
 };
 
 // Framing rules from docs/CANVAS_EMBED.md: no X-Frame-Options, Canvas may frame us.
@@ -104,6 +105,7 @@ routes.set("GET /api/bootstrap", (req, res) => {
   context.onPageLoad?.(); // lets the Q&A get ready while the student is still reading
   sendJson(res, 200, {
     mode: MODE,
+    skipAhead: PREFS_ALLOWED.skipAhead,
     student: data.config.student,
     courseTitle: data.config.course_title,
     course: data.course,

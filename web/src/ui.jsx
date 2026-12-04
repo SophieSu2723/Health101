@@ -2,7 +2,8 @@ import { createContext, useContext } from "react";
 import { strings } from "./strings.js";
 
 // mode: "demo" hides the "check" notes on unverified facts, "dev" shows them.
-export const AppContext = createContext({ mode: "demo", s: strings.en });
+// skipAhead: the presenter shortcut from config/demo.json (progress dots can be clicked).
+export const AppContext = createContext({ mode: "demo", skipAhead: false, s: strings.en });
 export const useApp = () => useContext(AppContext);
 
 // The in-app map: the places that have a pin, and how to open the map. Filled by MapProvider

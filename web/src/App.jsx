@@ -77,6 +77,16 @@ export default function App() {
     [record],
   );
 
+  // Opening an item of the course. With the presenter shortcut on (config/demo.json), opening
+  // a later item first marks everything before it as done.
+  const openItem = useCallback(
+    (item, skipsSomething) => {
+      if (skipsSomething) record({ skipTo: item.key });
+      go(item.route);
+    },
+    [record, go],
+  );
+
   const refreshProgress = useCallback(() => {
     getProgress()
       .then(setProgress)
@@ -93,7 +103,7 @@ export default function App() {
       .catch(() => {});
   }, [go, s]);
 
-  const ctx = useMemo(() => ({ mode: boot?.mode ?? "demo", s }), [boot, s]);
+  const ctx = useMemo(() => ({ mode: boot?.mode ?? "demo", skipAhead: boot?.skipAhead === true, s }), [boot, s]);
 
   if (error) {
     return (
@@ -141,13 +151,14 @@ export default function App() {
       meta: s.rail.minutes(l.estimated_minutes),
       done: Boolean(progress.lessons[l.id]),
     })),
-    { key: "quiz", route: { page: "quiz" }, label: s.rail.quiz, title: course.quiz.title, meta: s.rail.minutes(course.quiz.estimated_minutes), done: Boolean(progress.quiz) },
+    { key: "quiz", route: { page: "quiz" }, label: s.rail.quiz, title: course.quiz.title, meta: s.rail.minutes(course.quiz.estimated_minutes), done: Boolean(progress.quiz || progress.quizSkippedAt) },
     { key: "plan", route: { page: "plan" }, label: s.rail.planCard, title: null, meta: null, done: Boolean(progress.planCardViewedAt) },
   ];
   const currentKey = page === "lesson" ? `lesson:${route.id}` : page;
   const doneCount = items.filter((i) => i.done).length;
   const nextUp = items.find((i) => !i.done) ?? null;
-  const onboarded = Boolean(progress.quiz);
+  const onboarded = Boolean(progress.quiz || progress.quizSkippedAt);
+  const open = (item) => openItem(item, boot.skipAhead === true && items.slice(0, items.indexOf(item)).some((x) => !x.done));
   const currentTitle =
     page === "welcome" ? s.rail.overview : page === "lesson" ? s.rail.lesson(lessonIndex + 1) : page === "quiz" ? s.rail.quiz : s.rail.planCard;
   const initials = student.name
@@ -192,7 +203,7 @@ export default function App() {
                   key={item.key}
                   className={`outline-item ${currentKey === item.key ? "current" : ""} ${item.done ? "done" : ""}`}
                   aria-current={currentKey === item.key ? "page" : undefined}
-                  onClick={() => go(item.route)}
+                  onClick={() => open(item)}
                 >
                   <span className="outline-num" aria-hidden="true">
                     {item.done ? <Check /> : i + 1}
@@ -227,7 +238,7 @@ export default function App() {
           </aside>
 
           <main className="main">
-            {page === "welcome" && <Welcome boot={boot} items={items} nextUp={nextUp} doneCount={doneCount} go={go} onReset={onReset} prefs={prefs} onPrefs={onPrefs} />}
+            {page === "welcome" && <Welcome boot={boot} items={items} nextUp={nextUp} doneCount={doneCount} go={go} open={open} onReset={onReset} prefs={prefs} onPrefs={onPrefs} />}
             {page === "lesson" && (
               <Lesson
                 key={route.id}

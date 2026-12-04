@@ -5,5 +5,7 @@
     "name": "Jovian Wang",
     "first_name": "Jovian"
   },
-  "course_title": "Cornell Tech Pre-Arrival Checklist (Demo)"
+  "course_title": "Cornell Tech Pre-Arrival Checklist (Demo)",
+  "skip_ahead": true,
+  "_skip_ahead": "Presenter shortcut for the pitch. When true, opening a later item in the course outline marks everything before it as done, and the progress dots at the top of a lesson jump to any screen. The real product is not skippable: set this to false to turn both off."
 }
