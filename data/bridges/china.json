@@ -1,0 +1,135 @@
+{
+  "_readme": "Home-context notes, written Dec 3, 2026 and revised the same day. Each entry is one ordinary note for the course in the form 'Instead of A, the health system around <campus> does B'. DISPLAY RULES: show only the en (or zh) line, as a plain note with no special label. Never show a country name, and never show the a_side_fact, a_source or note fields: they are internal records of where the 'instead of' half came from. The country appears in this file's name and metadata only so the sourcing can be checked. B uses the same {{tokens}} as the course content, so every number comes from data/. Keep each line to one sentence, describe mechanics only, never say what students are 'used to', never judge either system, and add no A-side fact without a source. The Chinese text was written by Claude and has NOT been read by a native speaker. {{campus.name}} is a new token that should resolve to campus.name in data/resources/cornell-tech-care-locations.json.",
+  "display": {
+    "style": "plain note, same as other notes in the course",
+    "label": "Note",
+    "name_the_country": false
+  },
+  "country": "China",
+  "country_code": "CN",
+  "language": "zh-CN",
+  "language_label": "中文",
+  "last_checked": "2026-12-03",
+  "native_review": {
+    "done": false,
+    "note": "Needs a read-through by a Chinese-speaking student before the pitch if it will be shown on screen."
+  },
+  "contrasts": [
+    {
+      "id": "first_stop",
+      "goes_with": [
+        "primary_care",
+        "urgent_care"
+      ],
+      "en": "Instead of going straight to a hospital outpatient department, around {{campus.name}} you start at a primary care office ({{primary_care.in_network}}) or an urgent care clinic ({{urgent_care.in_network}}).",
+      "zh": "在 {{campus.name}} 附近，看病不是直接去医院门诊，而是先去初级保健诊所（primary care，{{primary_care.in_network}}）或紧急护理诊所（urgent care，{{urgent_care.in_network}}）。",
+      "a_side_fact": "In China, patients can go directly to hospitals and hospital outpatient departments.",
+      "a_source": "commonwealth_fund_china",
+      "verified": true
+    },
+    {
+      "id": "specialist",
+      "goes_with": [
+        "specialist"
+      ],
+      "en": "Instead of picking a specialist through a hospital's outpatient appointment system, around {{campus.name}} you book the specialist's office directly. No referral is needed on this plan ({{specialist.in_network}}).",
+      "zh": "在 {{campus.name}} 附近，看专科医生不是通过医院门诊挂号，而是直接向专科诊所预约。这个保险计划不需要转诊（{{specialist.in_network}}）。",
+      "a_side_fact": "In China, referrals are not required, and patients typically choose specialists through hospital-based outpatient appointment systems.",
+      "a_source": "commonwealth_fund_china",
+      "verified": true
+    },
+    {
+      "id": "when_you_pay",
+      "goes_with": [
+        "glossary.copay",
+        "diagnostic_test"
+      ],
+      "en": "Instead of paying your whole share at the hospital on the day, around {{campus.name}} you pay a fixed copay at the visit, and anything else you owe comes later as a bill.",
+      "zh": "在 {{campus.name}} 附近，不是当天在医院一次付清自己承担的部分，而是就诊时先付一笔固定的共付额（copay），其余需要自付的部分之后会以账单形式寄来。",
+      "a_side_fact": "In China, patients pay deductibles and copayments to hospitals at the point of service, and hospitals bill insurers directly.",
+      "a_source": "commonwealth_fund_china",
+      "verified": true
+    },
+    {
+      "id": "what_changes_the_price",
+      "goes_with": [
+        "deductible",
+        "glossary.in_network"
+      ],
+      "en": "Instead of costs that depend on your region and the hospital's tier, around {{campus.name}} they depend on whether the provider is in your plan's network: the deductible is {{deductible.in_network}} in-network and {{deductible.out_of_network}} out-of-network.",
+      "zh": "在 {{campus.name}} 附近，费用高低不是取决于地区和医院等级，而是取决于医生或诊所是否在保险网络内（in-network）：网络内的自付额（deductible，也叫免赔额）是 {{deductible.in_network}}，网络外是 {{deductible.out_of_network}}。",
+      "a_side_fact": "In China, deductibles, copayments and reimbursement ceilings vary by scheme, region and hospital tier.",
+      "a_source": "commonwealth_fund_china",
+      "verified": true
+    },
+    {
+      "id": "where_insurance_comes_from",
+      "goes_with": [
+        "plan.name"
+      ],
+      "en": "Instead of basic medical insurance through an employer or a resident scheme, at {{campus.name}} your coverage comes through the university: the {{plan.name}}.",
+      "zh": "在 {{campus.name}}，你的保险不是职工医保或居民医保，而是通过学校参加的 {{plan.name}}。",
+      "a_side_fact": "China's public coverage runs through Urban Employee Basic Medical Insurance and Urban and Rural Resident Basic Medical Insurance.",
+      "a_source": "commonwealth_fund_china",
+      "verified": true
+    },
+    {
+      "id": "emergency_number",
+      "goes_with": [
+        "anytime.emergency"
+      ],
+      "en": "Instead of 120, the emergency number around {{campus.name}} is 911.",
+      "zh": "在 {{campus.name}} 附近，急救电话不是 120，而是 911。",
+      "a_side_fact": "The national telephone number for pre-hospital emergency care in China is 120.",
+      "a_source": "nhc_prehospital_regulation",
+      "verified": true
+    },
+    {
+      "id": "ambulance_cost",
+      "goes_with": [
+        "ambulance"
+      ],
+      "en": "Instead of an ambulance fee set by a government price list, an emergency ambulance on this plan is: {{ambulance.in_network}}.",
+      "zh": "这个保险计划下，急救车不是按政府定价收费；紧急情况下叫救护车的费用是：{{ambulance.in_network}}。",
+      "a_side_fact": "In Zhejiang province, ambulance fees follow government-set standards, with eligible costs covered by medical insurance.",
+      "a_source": "zhejiang_ems_regulation",
+      "verified": false,
+      "note": "The source is one province. Fee rules differ by region, so treat this line as optional."
+    }
+  ],
+  "left_out_on_purpose": [
+    "Where prescriptions are filled (hospital pharmacy or retail pharmacy): the source reviewed does not say, so there is no line for it.",
+    "Anything about quality, waiting times or which system is better."
+  ],
+  "terms_zh": {
+    "note": "Simplified forms of the terms used in the US government's Chinese glossary of health coverage terms, which is published in Traditional Chinese. Keep the English word in brackets the first time each appears.",
+    "copay": "共付额",
+    "deductible": "自付额（也叫免赔额）",
+    "coinsurance": "共同保险",
+    "out_of_pocket_limit": "自付限额",
+    "in_network": "网络内",
+    "out_of_network": "网络外",
+    "urgent_care": "紧急护理",
+    "emergency_room": "急诊室",
+    "primary_care": "初级保健诊所",
+    "source": "cms_chinese_glossary"
+  },
+  "sources": {
+    "commonwealth_fund_china": {
+      "title": "Commonwealth Fund, International Health Care System Profiles: China (data as of January 2026)",
+      "url": "https://www.commonwealthfund.org/international-health-policy-center/countries/china"
+    },
+    "nhc_prehospital_regulation": {
+      "title": "National Health Commission of China, Measures for Pre-hospital Emergency Medical Care, Article 13",
+      "url": "https://en.nhc.gov.cn/2014-08/05/c_45719_2.htm"
+    },
+    "zhejiang_ems_regulation": {
+      "title": "China Daily, Zhejiang pre-hospital emergency care regulation (Dec 2025)",
+      "url": "https://ningbo.chinadaily.com.cn/2025-12/03/c_1145390.htm"
+    },
+    "cms_chinese_glossary": {
+      "title": "CMS, Glossary of Health Coverage and Medical Terms (Chinese)",
+      "url": "https://www.cms.gov/files/document/chinese-uniform-glossary-110124.pdf"
+    }
+  }
+}

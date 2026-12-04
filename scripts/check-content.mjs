@@ -19,6 +19,7 @@ const walk = (node) => {
 walk(d.course);
 walk(d.planCard);
 walk(d.sampleChats);
+walk(d.bridges.map((b) => b.notes));
 
 for (const lesson of d.course.lessons) {
   console.log(`Lesson "${flat(lesson.title)}": ${lesson.screens.length} screens (${lesson.screens.map((s) => s.type).join(", ")})`);
@@ -32,9 +33,28 @@ const scenarios = questions.filter((q) => q.kind === "scenario").length;
 console.log(`Quiz: ${questions.length} questions, ${scenarios} of them scenarios.`);
 for (const q of questions) console.log(`  q      ${flat(q.question)}  ->  ${flat(q.options[q.correct_index])}`);
 console.log(`Mobile app sample chats: ${d.sampleChats.length}.`);
-console.log(`Facts shown in the course, plan card and sample chats: ${facts} (${unverified} not yet verified against the source).`);
+for (const b of d.bridges) {
+  console.log(`Home-context notes, ${b.file}: ${Object.keys(b.notes).length} lines${b.nativeReviewed ? "" : `, ${b.languageLabel} NOT yet read by a native speaker`}.`);
+  for (const [id, n] of Object.entries(b.notes)) console.log(`  note   ${id}: ${flat(n.en)}${n.own ? `
+         ${flat(n.own)}` : ""}`);
+}
+console.log(`Facts shown in the course, plan card, sample chats and notes: ${facts} (${unverified} not yet verified against the source).`);
 
 let bad = false;
+// A screen names the note that goes with it. Every notes file must have that line, or the
+// screen would show a note for one country and nothing for another without anyone noticing.
+for (const lesson of d.course.lessons) {
+  for (const screen of lesson.screens) {
+    if (screen.bridge === undefined) continue;
+    for (const b of d.bridges) {
+      if (!b.notes[screen.bridge]) {
+        console.error(`
+MISSING NOTE: a screen in "${flat(lesson.title)}" asks for the note "${screen.bridge}", which ${b.file} does not have (or marks verified: false).`);
+        bad = true;
+      }
+    }
+  }
+}
 for (const q of [...questions, ...d.course.lessons.flatMap((l) => l.screens.filter((s) => s.type === "check"))]) {
   if (!Number.isInteger(q.correct_index) || !q.options[q.correct_index]) {
     console.error(`\nBAD QUESTION: "${flat(q.question)}" has no valid correct_index.`);

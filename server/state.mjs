@@ -1,5 +1,6 @@
 // Demo student progress, kept in a small local file so it survives a restart.
-// Holds completion flags and counts only. Nothing a student typed is stored here.
+// Holds completion flags, counts, and the home country and language picked on the Welcome page.
+// Nothing a student typed is stored here.
 
 import { mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -8,7 +9,8 @@ const DIR = fileURLToPath(new URL("../var/", import.meta.url));
 const FILE = DIR + "state.json";
 
 // lessons: { "<lesson id>": "<time completed>" }   quiz: { correct, total, completedAt }
-const empty = () => ({ lessons: {}, quiz: null, planCardViewedAt: null, questionsAsked: 0 });
+// prefs: { homeCountry: "" (not chosen) or a code from the list the server allows, language: "en" or a bridge file's language }
+const empty = () => ({ lessons: {}, quiz: null, planCardViewedAt: null, questionsAsked: 0, prefs: { homeCountry: "", language: "en" } });
 const shape = (saved) => {
   const e = empty();
   return {
@@ -16,6 +18,10 @@ const shape = (saved) => {
     quiz: saved?.quiz?.completedAt ? saved.quiz : e.quiz,
     planCardViewedAt: saved?.planCardViewedAt ?? e.planCardViewedAt,
     questionsAsked: Number.isInteger(saved?.questionsAsked) ? saved.questionsAsked : e.questionsAsked,
+    prefs: {
+      homeCountry: typeof saved?.prefs?.homeCountry === "string" ? saved.prefs.homeCountry : e.prefs.homeCountry,
+      language: typeof saved?.prefs?.language === "string" ? saved.prefs.language : e.prefs.language,
+    },
   };
 };
 
@@ -39,7 +45,8 @@ export function getProgress(studentId) {
 }
 
 // lessonIds: the lessons that exist, so a made-up id is never stored.
-export function updateProgress(studentId, patch, lessonIds = []) {
+// allowed: { countries, languages }, the choices the Welcome page offers, for the same reason.
+export function updateProgress(studentId, patch, lessonIds = [], allowed = {}) {
   const all = readAll();
   const cur = shape(all.students[studentId]);
   const now = new Date().toISOString();
@@ -51,6 +58,8 @@ export function updateProgress(studentId, patch, lessonIds = []) {
   }
   if (patch.planCardViewed === true && !cur.planCardViewedAt) cur.planCardViewedAt = now;
   if (patch.questionAsked === true) cur.questionsAsked += 1;
+  if ((allowed.countries ?? []).includes(patch.prefs?.homeCountry)) cur.prefs.homeCountry = patch.prefs.homeCountry;
+  if ((allowed.languages ?? []).includes(patch.prefs?.language)) cur.prefs.language = patch.prefs.language;
   all.students[studentId] = cur;
   writeAll(all);
   return cur;

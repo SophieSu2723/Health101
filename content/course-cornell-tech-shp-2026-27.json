@@ -34,7 +34,8 @@
             }
           ],
           "stats_note": "In-network amounts for one person.",
-          "aside": "Your plan is administered by {{plan.administrator}}. Their name is on your insurance card and on your bills."
+          "aside": "Your plan is administered by {{plan.administrator}}. Their name is on your insurance card and on your bills.",
+          "bridge": "where_insurance_comes_from"
         },
         {
           "type": "terms",
@@ -65,7 +66,8 @@
               "on_plan_label": "An x-ray or blood work on your plan",
               "on_plan": "{{diagnostic_test.in_network}}"
             }
-          ]
+          ],
+          "bridge": "when_you_pay"
         },
         {
           "type": "stages",
@@ -132,7 +134,8 @@
               ]
             }
           ],
-          "footnote": "To find doctors who are in-network, call the Aetna provider directory line: {{contacts.aetna_provider_line.phone}}."
+          "footnote": "To find doctors who are in-network, call the Aetna provider directory line: {{contacts.aetna_provider_line.phone}}.",
+          "bridge": "what_changes_the_price"
         },
         {
           "type": "cards",
@@ -156,7 +159,8 @@
               "front": "Who do I ask when I am confused about a bill?",
               "back": "The Student Health Benefits Office: {{contacts.student_health_benefits.phone}} or {{contacts.student_health_benefits.email}}. You can also ask Health101 at any time."
             }
-          ]
+          ],
+          "bridge": "specialist"
         },
         {
           "type": "check",
@@ -236,7 +240,8 @@
               "front": "Which emergency room is closest to campus?",
               "back": "Cornell Tech lists {{emergency[nearest].name}} as the closest major emergency center: {{emergency[nearest].address}}, {{emergency[nearest].phone}}."
             }
-          ]
+          ],
+          "bridge": "emergency_number"
         },
         {
           "type": "map",
@@ -251,7 +256,8 @@
           "group": "urgent_care",
           "heading": "Urgent care clinics on Cornell Tech's list",
           "text": "Cornell Tech says these clinics accept the Student Health Plan. Select a clinic to see where it is from campus.",
-          "footnote": "A visit at any of them: {{urgent_care.in_network}}. Opening hours can change, so call first."
+          "footnote": "A visit at any of them: {{urgent_care.in_network}}. Opening hours can change, so call first.",
+          "bridge": "first_stop"
         },
         {
           "type": "check",

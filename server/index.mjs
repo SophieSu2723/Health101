@@ -26,6 +26,12 @@ if (data.missingTokens.length) {
 }
 const STUDENT_ID = data.config.student.id;
 const LESSON_IDS = data.courseRaw.lessons.map((l) => l.id);
+// What the Welcome page may save: no country, the United States, another country, or a country
+// that has a notes file in data/bridges/. Languages: English, or a notes file's language.
+const PREFS_ALLOWED = {
+  countries: ["", "US", "other", ...data.bridges.map((b) => b.code)],
+  languages: ["en", ...data.bridges.map((b) => b.language)],
+};
 
 // Framing rules from docs/CANVAS_EMBED.md: no X-Frame-Options, Canvas may frame us.
 const BASE_HEADERS = {
@@ -104,6 +110,7 @@ routes.set("GET /api/bootstrap", (req, res) => {
     sampleChats: data.sampleChats,
     planCard: data.planCard,
     map: data.map,
+    bridges: data.bridges,
     missingTokens: data.missingTokens,
     progress: getProgress(STUDENT_ID),
   });
@@ -112,7 +119,7 @@ routes.set("GET /api/bootstrap", (req, res) => {
 routes.set("GET /api/progress", (req, res) => sendJson(res, 200, getProgress(STUDENT_ID)));
 
 routes.set("POST /api/progress", async (req, res) => {
-  sendJson(res, 200, updateProgress(STUDENT_ID, await readBody(req), LESSON_IDS));
+  sendJson(res, 200, updateProgress(STUDENT_ID, await readBody(req), LESSON_IDS, PREFS_ALLOWED));
 });
 
 routes.set("POST /api/reset", (req, res) => sendJson(res, 200, resetProgress(STUDENT_ID)));

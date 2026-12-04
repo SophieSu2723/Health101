@@ -398,7 +398,7 @@ function Screen({ screen, picked, onPick, turned, onTurn }) {
   }
 }
 
-export default function Lesson({ lesson, number, total, completed, onFinish, onExit }) {
+export default function Lesson({ lesson, number, total, completed, homeNote, onFinish, onExit }) {
   const { s } = useApp();
   const l = s.lesson;
   const [idx, setIdx] = useState(0);
@@ -409,6 +409,8 @@ export default function Lesson({ lesson, number, total, completed, onFinish, onE
   const screens = lesson.screens;
   const screen = screens[idx];
   const last = idx === screens.length - 1;
+  // A home-context note for this screen, when the student picked a home country that has one.
+  const note = screen.bridge ? homeNote?.(screen.bridge) : null;
 
   const seen = turned[idx] ?? [];
   const cardsLeft = screen.type === "cards" ? screen.cards.length - seen.length : 0;
@@ -444,6 +446,12 @@ export default function Lesson({ lesson, number, total, completed, onFinish, onE
         turned={seen}
         onTurn={(i) => setTurned((t) => ((t[idx] ?? []).includes(i) ? t : { ...t, [idx]: [...(t[idx] ?? []), i] }))}
       />
+
+      {note && (
+        <p className="callout homenote" lang={note.lang}>
+          <Rich parts={note.parts} />
+        </p>
+      )}
 
       <footer className="lesson-nav">
         <button className="btn" onClick={() => (idx === 0 ? onExit() : setIdx(idx - 1))}>

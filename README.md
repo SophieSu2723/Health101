@@ -80,7 +80,8 @@ In the room, on the Mac:
 1. Canvas course, the page that embeds Health101 in an 800px tall iframe.
 2. Overview: greets the demo student by name, shows "Your campus is" and "Your plan is", and
    lists what is inside. The left rail shows the course outline, progress and the campus on
-   every page.
+   every page. The third box has two choices, "Home country" and "Language". Pick China to add
+   the home country notes to lessons 1 and 2 (see "Home country notes" below).
 3. Lesson 1, "How your plan works" (facts): the plan in four numbers, copay, deductible and
    coinsurance with a "who pays" bar for each, how costs add up over a plan year, in-network
    next to out-of-network, cards to turn over, a quick check and a recap.
@@ -107,8 +108,34 @@ every quick check answered. A lesson that is already finished can be paged throu
 
 To jump straight to the chat without doing the quiz, add `#/ask` to the address.
 
-Progress is saved on the laptop in `var/state.json`, so it survives a restart. "Reset demo" on
-the overview page clears it.
+Progress is saved on the laptop in `var/state.json`, so it survives a restart. The home country
+and language choices are saved with it. "Reset demo" on the overview page clears all of it.
+
+### Home country notes
+
+Picking a home country on the overview page adds one short note to six screens in lessons 1
+and 2. Each note has one shape: "Instead of A, around Cornell Tech you do B". A is one sourced
+fact about how care works in the home country. B is the local rule, with its numbers filled
+from `data/` through the same `{{tokens}}` as the rest of the course.
+
+- **Where the lines come from.** `data/bridges/china.json`, the only country file so far. The
+  server loads every file in `data/bridges/`, so another country is another file.
+- **What is shown.** Only the note line. It looks like every other note in the course and has
+  no label and no country name on it, as the file's display rules ask. The file's records of
+  where each home-country fact came from stay in the file and are never sent to the page.
+- **Six of the seven lines are shown.** The ambulance fee line is marked `verified: false` in
+  the file (its source covers one province), so the app leaves it out.
+- **Language.** With "English" the notes are in English. With "中文" they are in Chinese, with
+  plan figures such as "$25 copay per visit" left in English because they are copied from the
+  data. For now the language choice changes these notes only. The rest of the course is in
+  English, and the page says so.
+- **The Chinese text has not been read by a native speaker.** It was written by Claude. Have a
+  Chinese-speaking student read the six lines before showing "中文" in the pitch.
+  `npm run check:content` prints all six in both languages.
+- **Other choices.** "United States", "Another country" and no choice add no notes.
+- **Not in the Q&A.** The chat is not given these lines and its instructions are unchanged.
+- **One note moved.** The "where you start" note sits on the urgent care map screen. The
+  "Four ways to get care" screen has no spare room at a 900px wide frame.
 
 ### The mobile app demo (`/app`)
 
@@ -128,7 +155,8 @@ the overview page clears it.
 A Canvas page gives the embed a frame 800px tall. Every course page is laid out to fit that
 frame with no scrollbar of its own, so the only scrollbar is the Canvas page's. This was
 measured on all 96 screen states (cards turned, questions answered, each map pin selected) at frame widths from 900
-to 1280px. Below that a page can run a little long and scrolls inside the frame.
+to 1280px. With the home country notes on, lessons 1 and 2 and the overview were measured again
+at the same widths in English and in Chinese. Below that a page can run a little long and scrolls inside the frame.
 Only the chat scrolls by design, and only its message list.
 
 ## Rules the app follows
@@ -156,7 +184,7 @@ Only the chat scrolls by design, and only its message list.
 ## Checks
 
 ```
-npm run check:content          # every {{token}} in the course resolves to a fact in data/
+npm run check:content          # every {{token}} in the course and the home country notes resolves to a fact in data/
 npm run golden                 # the 16 questions from docs/QA_BEHAVIOR.md, answers printed
 npm run golden -- --grade      # same, plus a first-pass PASS/FAIL from a second model
 npm run golden -- --only 7     # one question
@@ -263,4 +291,5 @@ reply fails too, the chat shows the fallback message with the Student Health Ben
 ## Not built
 
 Still not built: a real "near me" (the demo measures everything from campus), a figure for how
-many days ahead primary care usually books, the staff view, and the language switch.
+many days ahead primary care usually books, the staff view, a full translation of the course
+(the language choice changes the home country notes only), and home country notes in the Q&A.

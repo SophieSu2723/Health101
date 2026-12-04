@@ -12,7 +12,7 @@ You are building a working demo of **Health101** for Jovian (Cornell Tech Produc
 2. `docs/CANVAS_EMBED.md`: how the app shows up inside Canvas, and the first spike to run.
 3. `docs/QA_BEHAVIOR.md`: how the plan-aware Q&A must behave, with a golden question set.
 4. `docs/PRODUCT_CONTEXT.md`: who it is for and why, in case a design choice needs it.
-5. `data/plans/cornell-shp-2026-27.json` and `data/resources/cornell-tech-care-locations.json`: the plan facts and places the app is grounded on. `data/resources/cornell-tech-map.json` adds map coordinates and looked-up travel times for those places (written by `scripts/geocode.mjs`, one source, unverified).
+5. `data/plans/cornell-shp-2026-27.json` and `data/resources/cornell-tech-care-locations.json`: the plan facts and places the app is grounded on. `data/resources/cornell-tech-map.json` adds map coordinates and looked-up travel times for those places (written by `scripts/geocode.mjs`, one source, unverified). `data/bridges/china.json` holds the home country notes shown in lessons 1 and 2 when China is picked on the Welcome page (see `docs/HOME_COUNTRY_BRIDGE.md`).
 6. `content/course-cornell-tech-shp-2026-27.json`: content for the demo course (three lessons and a quiz). `content/mobile-sample-chats.json` holds the mobile app demo's example chats.
 7. `docs/SOURCES.md`: where every fact came from and what still needs a human check.
 

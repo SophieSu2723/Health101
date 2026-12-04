@@ -4,7 +4,7 @@
 // Every value it returns is copied from a field in data/, and carries the file and field
 // path it came from, so anything on screen can be traced back.
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const ROOT = new URL("../", import.meta.url);
 export const PLAN_FILE = "data/plans/cornell-shp-2026-27.json";
@@ -13,6 +13,7 @@ export const COURSE_FILE = "content/course-cornell-tech-shp-2026-27.json";
 export const CONFIG_FILE = "config/demo.json";
 export const SAMPLE_CHATS_FILE = "content/mobile-sample-chats.json";
 export const MAP_FILE = "data/resources/cornell-tech-map.json";
+export const BRIDGES_DIR = "data/bridges/";
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, ROOT), "utf8"));
 export const readText = (rel) => readFileSync(new URL(rel, ROOT), "utf8");
@@ -129,6 +130,12 @@ export function createResolver(plan, places, placeIds) {
       return typeof plan[key] === "string" ? { ...fact(PLAN_FILE, key, plan[key], true, null), definition: true } : null;
     }
 
+    // campus.name : the campus the care locations file is about
+    if (expr === "campus.name") {
+      const c = places.campus;
+      return typeof c?.name === "string" ? { ...fact(PLACES_FILE, "campus.name", c.name, c.verified, placesSource), definition: true } : null;
+    }
+
     // deductible.definition, out_of_pocket_limit.definition : the plan file's own wording
     if ((m = /^(deductible|out_of_pocket_limit)\.definition$/.exec(expr))) {
       const item = plan[m[1]];
@@ -200,7 +207,48 @@ export function createResolver(plan, places, placeIds) {
   return { resolve, render };
 }
 
-const SKIP_KEYS = new Set(["_readme", "id", "type", "kind", "variant", "visual", "group", "select", "columns", "correct_index", "estimated_minutes"]);
+const SKIP_KEYS = new Set(["_readme", "id", "type", "kind", "variant", "visual", "group", "select", "bridge", "columns", "correct_index", "estimated_minutes"]);
+
+// Home-context notes: one file per home country in data/bridges/. Each line says how care works
+// around campus instead of how it works at home, in English and in that country's language.
+// What leaves this function, and so what can reach the screen:
+// - the country's name and language, for the two choices on the Welcome page only;
+// - the note lines themselves, with their {{tokens}} filled from data/ like course content.
+// The file's notes on where each home-country fact came from (a_side_fact, a_source, note) stay
+// in the file. A line the file marks verified: false is left out.
+export function loadBridges(render, missing) {
+  let files = [];
+  try {
+    files = readdirSync(new URL(BRIDGES_DIR, ROOT)).filter((f) => f.endsWith(".json")).sort();
+  } catch {
+    return []; // no folder, no notes: the course works without them
+  }
+  const bridges = [];
+  for (const f of files) {
+    try {
+      const b = readJson(BRIDGES_DIR + f);
+      const own = String(b.language ?? "").split("-")[0]; // "zh-CN" -> the lines are under "zh"
+      if (!b.country_code || !b.country || !own || !Array.isArray(b.contrasts)) throw new Error("country_code, country, language or contrasts is missing");
+      const notes = {};
+      for (const c of b.contrasts) {
+        if (c.verified !== true || typeof c.id !== "string" || typeof c.en !== "string") continue;
+        notes[c.id] = { en: render(c.en, missing), ...(typeof c[own] === "string" ? { own: render(c[own], missing) } : {}) };
+      }
+      bridges.push({
+        code: b.country_code,
+        country: b.country,
+        language: b.language,
+        languageLabel: b.language_label ?? b.language,
+        nativeReviewed: b.native_review?.done === true,
+        file: BRIDGES_DIR + f,
+        notes,
+      });
+    } catch (err) {
+      console.error(`Home-context notes: ${BRIDGES_DIR}${f} was not loaded (${err.message}).`);
+    }
+  }
+  return bridges;
+}
 
 function renderDeep(node, render, missing) {
   if (typeof node === "string") return render(node, missing);
@@ -342,6 +390,7 @@ export function loadAll() {
   const course = renderDeep(courseRaw, render, missing);
   // Example conversations for the mobile app's chat list, filled from data/ the same way.
   const sampleChats = renderDeep(readJson(SAMPLE_CHATS_FILE).chats, render, missing);
+  const bridges = loadBridges(render, missing);
   return {
     plan,
     places,
@@ -349,6 +398,7 @@ export function loadAll() {
     course,
     courseRaw,
     sampleChats,
+    bridges,
     planCard: buildPlanCard(plan, places, placeIds),
     map,
     missingTokens: missing,

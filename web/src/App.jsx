@@ -68,6 +68,15 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  // The home country and language picked on the Welcome page. Shown at once, then saved.
+  const onPrefs = useCallback(
+    (patch) => {
+      setProgress((p) => ({ ...p, prefs: { ...p.prefs, ...patch } }));
+      record({ prefs: patch });
+    },
+    [record],
+  );
+
   const refreshProgress = useCallback(() => {
     getProgress()
       .then(setProgress)
@@ -109,6 +118,15 @@ export default function App() {
   }
 
   const { course, planCard, student } = boot;
+  // The note that goes with a lesson screen, for the chosen home country, in the chosen language.
+  // The lines come from data/bridges/ through the server. No country chosen, no notes.
+  const prefs = progress.prefs ?? { homeCountry: "", language: "en" };
+  const bridge = (boot.bridges ?? []).find((b) => b.code === prefs.homeCountry) ?? null;
+  const homeNote = (id) => {
+    const n = bridge?.notes[id];
+    if (!n) return null;
+    return prefs.language === bridge.language && n.own ? { parts: n.own, lang: bridge.language } : { parts: n.en, lang: "en" };
+  };
   const lessons = course.lessons;
   const lessonIndex = route.page === "lesson" ? lessons.findIndex((l) => l.id === route.id) : -1;
   const page = route.page === "lesson" && lessonIndex < 0 ? "welcome" : route.page;
@@ -209,7 +227,7 @@ export default function App() {
           </aside>
 
           <main className="main">
-            {page === "welcome" && <Welcome boot={boot} items={items} nextUp={nextUp} doneCount={doneCount} go={go} onReset={onReset} />}
+            {page === "welcome" && <Welcome boot={boot} items={items} nextUp={nextUp} doneCount={doneCount} go={go} onReset={onReset} prefs={prefs} onPrefs={onPrefs} />}
             {page === "lesson" && (
               <Lesson
                 key={route.id}
@@ -217,6 +235,7 @@ export default function App() {
                 number={lessonIndex + 1}
                 total={lessons.length}
                 completed={Boolean(progress.lessons[route.id])}
+                homeNote={homeNote}
                 onFinish={() => {
                   record({ lessonCompleted: route.id });
                   go(lessonIndex + 1 < lessons.length ? { page: "lesson", id: lessons[lessonIndex + 1].id } : { page: "quiz" });
