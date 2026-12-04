@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Question, Rich, useApp } from "./ui.jsx";
+import { GroupMap } from "./PlaceMap.jsx";
 
 // One lesson = one page of the course. Its screens (reading, cards to turn over, a diagram,
 // a table, a quick check, a recap) are shown one at a time, so each fits the frame without
@@ -341,6 +342,23 @@ function Screen({ screen, picked, onPick, turned, onTurn }) {
               ))}
             </tbody>
           </table>
+          {screen.footnote && (
+            <p className="callout">
+              <Rich parts={screen.footnote} />
+            </p>
+          )}
+        </div>
+      );
+    case "map":
+      return (
+        <div className="screen">
+          <h2 className="screen-title">
+            <Rich parts={screen.heading} />
+          </h2>
+          <p className="screen-text">
+            <Rich parts={screen.text} />
+          </p>
+          <GroupMap group={screen.group} select={screen.select} />
           {screen.footnote && (
             <p className="callout">
               <Rich parts={screen.footnote} />

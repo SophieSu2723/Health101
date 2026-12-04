@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getBootstrap, getProgress, saveProgress, resetDemo } from "./api.js";
 import { strings } from "./strings.js";
 import { AppContext, Check, ChatIcon } from "./ui.jsx";
+import { MapProvider, MapHost } from "./PlaceMap.jsx";
 import Welcome from "./Welcome.jsx";
 import Lesson from "./Lesson.jsx";
 import Quiz from "./Quiz.jsx";
@@ -140,6 +141,7 @@ export default function App() {
 
   return (
     <AppContext.Provider value={ctx}>
+      <MapProvider map={boot.map}>
       <div className={`app ${onboarded ? "has-help" : ""}`}>
         {/* The course stays mounted while the chat is open, so the student returns to the same screen. */}
         <div className="course" hidden={chatOpen}>
@@ -236,7 +238,9 @@ export default function App() {
 
         {/* Mounted only while open: closing it throws the conversation away. */}
         {chatOpen && <Ask student={student} planCard={planCard} backTo={currentTitle} onClose={closeChat} onAnswered={refreshProgress} />}
+        <MapHost />
       </div>
+      </MapProvider>
     </AppContext.Provider>
   );
 }

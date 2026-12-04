@@ -5,16 +5,24 @@ import { strings } from "./strings.js";
 export const AppContext = createContext({ mode: "demo", s: strings.en });
 export const useApp = () => useContext(AppContext);
 
+// The in-app map: the places that have a pin, and how to open the map. Filled by MapProvider
+// in PlaceMap.jsx. Without it, an address simply opens Google Maps.
+export const MapContext = createContext({ map: null, view: null, openPlace: () => false, openPlaces: () => {}, close: () => {} });
+export const useMap = () => useContext(MapContext);
+
 export const mapUrl = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
 // One value copied from data/. The tooltip says exactly which file and field it came from.
 export function Fact({ f, as: Tag = "span", className = "" }) {
   const { mode, s } = useApp();
+  const { map, openPlace } = useMap();
   if (!f) return null;
   if (f.missing) return <span className="missing">{s.notOnFile}</span>;
   const showCheck = mode === "dev" && !f.verified && !f.definition;
-  // An address opens in Google Maps. The search text is the place's name and address from data/.
+  // An address opens the in-app map when the place has a pin there. Otherwise, and on a middle
+  // click, it opens Google Maps. The search text is the place's name and address from data/.
   if (f.map) {
+    const inApp = Boolean(f.placeId && map);
     return (
       <a
         className={["fact", "addr", className].filter(Boolean).join(" ")}
@@ -23,14 +31,23 @@ export function Fact({ f, as: Tag = "span", className = "" }) {
         rel="noopener"
         data-file={f.file}
         data-path={f.path}
-        title={s.openMap}
-        onClick={(e) => e.stopPropagation()}
+        title={inApp ? s.map.show : s.openMap}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (inApp && !e.ctrlKey && !e.metaKey && openPlace(f.placeId)) e.preventDefault();
+        }}
       >
         {f.value}
         <span className="addr-arrow" aria-hidden="true">
-          ↗
+          {inApp ? (
+            <svg viewBox="0 0 16 16" width="11" height="11">
+              <path d="M8 1.5a4.6 4.6 0 0 0-4.6 4.6c0 3.3 4.6 8.4 4.6 8.4s4.6-5.1 4.6-8.4A4.6 4.6 0 0 0 8 1.5zm0 6.3a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z" fill="currentColor" />
+            </svg>
+          ) : (
+            "↗"
+          )}
         </span>
-        <span className="sr-only"> ({s.openMap})</span>
+        <span className="sr-only"> ({inApp ? s.map.show : s.openMap})</span>
         {showCheck && <span className="unverified">{s.unverifiedTag}</span>}
       </a>
     );

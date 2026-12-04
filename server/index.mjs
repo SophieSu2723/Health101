@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadEnv } from "./env.mjs";
 import { loadAll } from "./data.mjs";
 import { getProgress, updateProgress, resetProgress } from "./state.mjs";
+import { sendTile } from "./tiles.mjs";
 
 loadEnv();
 
@@ -102,6 +103,7 @@ routes.set("GET /api/bootstrap", (req, res) => {
     course: data.course,
     sampleChats: data.sampleChats,
     planCard: data.planCard,
+    map: data.map,
     missingTokens: data.missingTokens,
     progress: getProgress(STUDENT_ID),
   });
@@ -141,6 +143,7 @@ const server = createServer(async (req, res) => {
     const handler = routes.get(`${req.method} ${pathname}`);
     if (handler) return await handler(req, res);
     if (pathname.startsWith("/api/")) return sendJson(res, 404, { error: "Not found" });
+    if (req.method === "GET" && pathname.startsWith("/tiles/")) return await sendTile(res, pathname, BASE_HEADERS);
     if (req.method !== "GET" && req.method !== "HEAD") return sendJson(res, 405, { error: "Method not allowed" });
     // "/app/" would break the page's relative links, so it is sent to "/app".
     if (pathname.length > 1 && pathname.endsWith("/")) {

@@ -12,6 +12,7 @@ export const PLACES_FILE = "data/resources/cornell-tech-care-locations.json";
 export const COURSE_FILE = "content/course-cornell-tech-shp-2026-27.json";
 export const CONFIG_FILE = "config/demo.json";
 export const SAMPLE_CHATS_FILE = "content/mobile-sample-chats.json";
+export const MAP_FILE = "data/resources/cornell-tech-map.json";
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, ROOT), "utf8"));
 export const readText = (rel) => readFileSync(new URL(rel, ROOT), "utf8");
@@ -24,9 +25,62 @@ function fact(file, path, value, verified, source) {
 
 // An address fact also carries what to search for on a map: the place's name and that address,
 // both copied from the data. The UI turns it into a Google Maps link.
-function withMap(addressFact, name) {
-  return { ...addressFact, map: name ? `${name}, ${addressFact.value}` : addressFact.value };
+// When the place has a pin in the map file, the fact also carries that place's id, and the UI
+// opens the in-app map first.
+function withMap(addressFact, name, placeIds) {
+  const placeId = placeIds?.get(`${name}|${addressFact.value}`);
+  return { ...addressFact, map: name ? `${name}, ${addressFact.value}` : addressFact.value, ...(placeId ? { placeId } : {}) };
 }
+
+// Straight-line distance between two points, in miles. Worked out from the coordinates in the
+// map file, rounded to one decimal. It is not a travel distance.
+function milesBetween(a, b) {
+  const rad = (deg) => (deg * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return Math.round(3958.8 * 2 * Math.asin(Math.sqrt(h)) * 10) / 10;
+}
+
+// The places that can be drawn on a map: every entry of the map file that still matches a place
+// in the care locations file by name and address. Names, addresses, phones, hours and walk-in
+// notes are copied from the care locations file. Coordinates and looked-up travel times come
+// from the map file.
+export function buildMap(places, mapData) {
+  if (!mapData?.campus || !Array.isArray(mapData.places)) return null;
+  const campus = { name: places.campus?.name ?? mapData.campus.name, address: places.campus?.address ?? mapData.campus.address, lat: mapData.campus.lat, lon: mapData.campus.lon };
+  const list = [];
+  for (const m of mapData.places) {
+    const item = places[m.group]?.[m.index];
+    const office = m.location === undefined ? item : item?.locations?.[m.location];
+    if (!item || !office || item.name !== m.name || office.address !== m.address) continue;
+    if (typeof m.lat !== "number" || typeof m.lon !== "number") continue;
+    const str = (v) => (typeof v === "string" && v ? v : null);
+    const looked = str(m.travel_from_campus?.text);
+    list.push({
+      id: m.id,
+      group: m.group,
+      index: m.index,
+      ...(m.location === undefined ? {} : { location: m.location }),
+      name: item.name,
+      address: office.address,
+      mapQuery: `${item.name}, ${office.address}`,
+      lat: m.lat,
+      lon: m.lon,
+      phone: str(item.phone),
+      nearest: item.nearest === true,
+      // Minutes from campus: looked up for the map file, or the travel note Cornell Tech gives.
+      travel: looked ?? str(office.travel),
+      directions: looked ? str(office.travel) : null,
+      hours: str(item.hours),
+      walkIn: str(item.walk_in),
+      miles: milesBetween(campus, m),
+    });
+  }
+  return { campus, places: list, travelNote: mapData.travel_note ?? null };
+}
+
+export const placeIdIndex = (map) => new Map((map?.places ?? []).map((p) => [`${p.name}|${p.address}`, p.id]));
 
 // Names used in the module content for phone lines that have no id in the data file.
 const ANYTIME_ALIASES = {
@@ -36,7 +90,7 @@ const ANYTIME_ALIASES = {
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
-export function createResolver(plan, places) {
+export function createResolver(plan, places, placeIds) {
   const sourceTitle = (key) => plan.sources?.[key]?.title ?? null;
   const placesSource = places.source?.title ?? null;
 
@@ -52,7 +106,7 @@ export function createResolver(plan, places) {
       const item = list[idx];
       if (!item || typeof item[field] !== "string") return null;
       const f = fact(PLACES_FILE, `${group}[${idx}].${field}`, item[field], item.verified, placesSource);
-      return field === "address" ? withMap(f, item.name) : f;
+      return field === "address" ? withMap(f, item.name, placeIds) : f;
     }
 
     // primary_care[0].locations[0].address : one office of a provider that has several
@@ -62,7 +116,7 @@ export function createResolver(plan, places) {
       const office = item?.locations?.[Number(loc)];
       if (!office || typeof office[field] !== "string") return null;
       const f = fact(PLACES_FILE, `${group}[${idx}].locations[${loc}].${field}`, office[field], item.verified, placesSource);
-      return field === "address" ? withMap(f, item.name) : f;
+      return field === "address" ? withMap(f, item.name, placeIds) : f;
     }
 
     // plan.name, plan.year, plan.administrator : which plan this is
@@ -146,7 +200,7 @@ export function createResolver(plan, places) {
   return { resolve, render };
 }
 
-const SKIP_KEYS = new Set(["_readme", "id", "type", "kind", "variant", "visual", "columns", "correct_index", "estimated_minutes"]);
+const SKIP_KEYS = new Set(["_readme", "id", "type", "kind", "variant", "visual", "group", "select", "columns", "correct_index", "estimated_minutes"]);
 
 function renderDeep(node, render, missing) {
   if (typeof node === "string") return render(node, missing);
@@ -159,7 +213,7 @@ function renderDeep(node, render, missing) {
   return node;
 }
 
-function buildPlanCard(plan, places) {
+function buildPlanCard(plan, places, placeIds) {
   const src = (key) => plan.sources?.[key]?.title ?? null;
   const placesSource = places.source?.title ?? null;
 
@@ -184,14 +238,14 @@ function buildPlanCard(plan, places) {
       typeof p[field] === "string" ? fact(PLACES_FILE, `${base}.${field}`, p[field], p.verified, placesSource) : null;
     return {
       name: f("name"),
-      address: f("address") ? withMap(f("address"), p.name) : null,
+      address: f("address") ? withMap(f("address"), p.name, placeIds) : null,
       phone: f("phone"),
       travel: f("travel"),
       note: f("note"),
       tip: f("tip"),
       locations: Array.isArray(p.locations)
         ? p.locations.map((loc, i) => ({
-            address: withMap(fact(PLACES_FILE, `${base}.locations[${i}].address`, loc.address, p.verified, placesSource), p.name),
+            address: withMap(fact(PLACES_FILE, `${base}.locations[${i}].address`, loc.address, p.verified, placesSource), p.name, placeIds),
             travel: loc.travel
               ? fact(PLACES_FILE, `${base}.locations[${i}].travel`, loc.travel, p.verified, placesSource)
               : null,
@@ -275,7 +329,15 @@ export function loadAll() {
   const places = readJson(PLACES_FILE);
   const courseRaw = readJson(COURSE_FILE);
   const config = readJson(CONFIG_FILE);
-  const { resolve, render } = createResolver(plan, places);
+  // The map file is optional: without it the app still works, and addresses open Google Maps.
+  let map = null;
+  try {
+    map = buildMap(places, readJson(MAP_FILE));
+  } catch (err) {
+    console.error(`No map pins: ${MAP_FILE} could not be read (${err.message}).`);
+  }
+  const placeIds = placeIdIndex(map);
+  const { resolve, render } = createResolver(plan, places, placeIds);
   const missing = [];
   const course = renderDeep(courseRaw, render, missing);
   // Example conversations for the mobile app's chat list, filled from data/ the same way.
@@ -287,7 +349,8 @@ export function loadAll() {
     course,
     courseRaw,
     sampleChats,
-    planCard: buildPlanCard(plan, places),
+    planCard: buildPlanCard(plan, places, placeIds),
+    map,
     missingTokens: missing,
     resolve,
   };

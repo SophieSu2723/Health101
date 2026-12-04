@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { askHealth101, getHealth } from "./api.js";
 import { useApp } from "./ui.jsx";
+import { MapBubble } from "./PlaceMap.jsx";
 
 // The conversation itself: messages, starter questions and the box to type in. It is used by
 // the help chat in the course (Ask.jsx) and by the mobile app (Mobile.jsx). The messages are
@@ -102,8 +103,9 @@ export function ChatThread({ student, messages, setMessages, onAnswered, autoFoc
       await askHealth101(question, history, {
         signal: controller.signal,
         onDelta: (t) => patchLast((m) => ({ ...m, text: m.text + t })),
-        onDone: () => {
-          patchLast((m) => ({ ...m, pending: false }));
+        onDone: (info) => {
+          // Ids of the places the answer named. The server has already checked them against data/.
+          patchLast((m) => ({ ...m, pending: false, places: Array.isArray(info?.places) ? info.places : [] }));
           onAnswered?.();
         },
         onError: (message) => patchLast((m) => ({ ...m, pending: false, failed: true, text: message || a.failed })),
@@ -160,7 +162,10 @@ export function ChatThread({ student, messages, setMessages, onAnswered, autoFoc
                 {m.role === "student" ? (
                   <p>{m.text}</p>
                 ) : m.text ? (
-                  <Answer text={m.text} />
+                  <>
+                    <Answer text={m.text} />
+                    {m.places?.length > 0 && <MapBubble ids={m.places} />}
+                  </>
                 ) : (
                   <p className="typing">
                     <span className="typing-dots" aria-hidden="true">

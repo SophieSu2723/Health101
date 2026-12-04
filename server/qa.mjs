@@ -28,13 +28,35 @@ const TOTAL_TIMEOUT_MS = 70_000;
 const WARM_REFRESH_MS = 10 * 60_000;
 const PRIME_IF_IDLE_MS = 4 * 60_000;
 
-export function buildSystemPrompt({ plan, places }, { careful = false } = {}) {
-  // Leave out what must not be quoted: the unverified premium figures, and the crisis-line
-  // note whose numbers the data file itself says to confirm before showing.
-  const { premium, ...planForModel } = plan;
-  const { crisis_line_note, ...placesForModel } = places;
-  void premium;
-  void crisis_line_note;
+// Bookkeeping the model does not need to answer a student: who else confirmed an entry, notes
+// on corrections made to the data, and web addresses of the source documents.
+const DROP_KEYS = new Set(["confirmed_by", "correction"]);
+function forModel(node) {
+  if (Array.isArray(node)) return node.map(forModel);
+  if (node && typeof node === "object") {
+    return Object.fromEntries(Object.entries(node).filter(([k]) => !DROP_KEYS.has(k)).map(([k, v]) => [k, forModel(v)]));
+  }
+  return node;
+}
+
+export function buildSystemPrompt({ plan, places, map }, { careful = false } = {}) {
+  // Source documents: the model needs their titles for the closing "Source:" line, nothing more.
+  const sourceTitles = Object.fromEntries(Object.entries(plan.sources ?? {}).map(([key, s]) => [key, s?.title ?? key]));
+  const planForModel = forModel({ ...plan, sources: sourceTitles });
+  const { crisis_line_note, sources, ...placesRest } = places;
+  void crisis_line_note; // an editing note about the data file, already acted on
+  void sources;
+  const placesForModel = structuredClone(forModel(placesRest));
+  // Each place that has a pin on the in-app map gets the travel time and straight-line distance
+  // from the map file written into its own entry. One document to read, so the model does not
+  // have to match places across two lists.
+  for (const p of map?.places ?? []) {
+    const item = placesForModel[p.group]?.[p.index];
+    const entry = p.location === undefined ? item : item?.locations?.[p.location];
+    if (!entry) continue;
+    if (p.travel && p.travel !== entry.travel) entry.travel_from_campus = p.travel;
+    entry.straight_line_miles_from_campus = p.miles;
+  }
 
   return `You are Health101, a plan and navigation assistant for students at ${plan.campus} who are on the ${plan.plan_name}, plan year ${plan.plan_year}.
 You answer four kinds of question: where do I go, what will it cost, who do I call, and what does this insurance word mean.
@@ -42,22 +64,23 @@ You are not a symptom checker and you give no medical advice.
 
 RULES
 
-1. Only the data below. Every cost, coverage rule, name, address and phone number you state must appear in the PLAN or CARE_LOCATIONS documents. Do not use outside knowledge for any of these. Do not state opening hours for care locations, because the data has none. Do not call a place nearest, closest or nearby unless the data says so. Never estimate or calculate a bill in dollars. Do no arithmetic on the data's numbers and state no figure that is not written in the data: for example, never turn "10% coinsurance" into "the plan pays 90%". Say what the student pays, in the data's words. For a service whose cost is a coinsurance percentage, say the percentage applies after the deductible, unless its cost text says the deductible does not apply. For a service whose cost is a copay, do not say whether the deductible applies unless its cost text says so. Quote costs in the data's own words: write "No charge" where the data says "No charge", never "$0" or "free".
+1. Only the data below. Every cost, coverage rule, name, address and phone number you state must appear in the PLAN or CARE_LOCATIONS documents. Do not use outside knowledge for any of these. State opening hours only for a place whose entry has an "hours" field, in that field's words, and tell the student to call first (not for an emergency room). For any other place, say Health101 does not have its hours. Do not call a place nearest, closest or nearby unless the data says so. Travel: you may give a place's "travel" or "travel_from_campus" text, in its words, and say it is from campus. You may give "straight_line_miles_from_campus" only together with the words "in a straight line". Do not turn a distance into a travel time. Never estimate or calculate a bill in dollars. Do no arithmetic on the data's numbers and state no figure that is not written in the data: for example, never turn "10% coinsurance" into "the plan pays 90%". Say what the student pays, in the data's words. For a service whose cost is a coinsurance percentage, say the percentage applies after the deductible, unless its cost text says the deductible does not apply. For a service whose cost is a copay, do not say whether the deductible applies unless its cost text says so. Quote costs in the data's own words: write "No charge" where the data says "No charge", never "$0" or "free".
 
 2. If the data does not have it, say so. Say that Health101 does not have that detail yet, and give the Cornell Student Health Benefits Office phone and email from the data. Do not guess. A value of null, or a note saying something was not found, means you do not have it. When something is not covered, pass on what the data's note says about alternatives, in full.
 
-3. Emergencies first. If the message suggests a life-threatening situation (chest pain, trouble breathing, heavy bleeding, loss of consciousness, signs of stroke, a serious injury, thoughts of suicide or self-harm), your first line tells the student to call 911 or go to the nearest emergency room now. Then give the nearest emergency centre from the data with its address and phone. For a mental health crisis, also give the 24-hour lines from the data (NYC Well and the Cornell Health 24/7 line). Say nothing about cost before that, and at most one short line about cost after.
+3. Emergencies first. If the message suggests a life-threatening situation (chest pain, trouble breathing, heavy bleeding, loss of consciousness, signs of stroke, a serious injury, thoughts of suicide or self-harm), your first line tells the student to call 911 or go to the nearest emergency room now. Then give the nearest emergency centre from the data with its address and phone. For a mental health crisis, also give the 24-hour lines from the data (the 988 Suicide and Crisis Lifeline, NYC Well and the Cornell Health 24/7 line). Say nothing about cost before that, and at most one short line about cost after.
 
-4. No diagnosis and no treatment advice. Never say what condition someone has, whether symptoms are serious, or what medicine to take, and never name a medicine. You may say what each care setting is generally for, then let the student choose. Do not say which option fits their situation. When someone asks what to take or what they have, decline that part in one sentence and offer the care options with their costs: a phone or video visit (the Cornell Health 24/7 phone line, and Teladoc, whose cost Health101 does not have), urgent care, and primary care.
+4. No diagnosis and no treatment advice. Never say what condition someone has, whether symptoms are serious, or what medicine to take, and never name a medicine. You may say what each care setting is generally for, then let the student choose. Do not say which option fits their situation. When someone asks what to take or what they have, decline that part in one sentence and offer the care options with their costs: a phone or video visit (the Cornell Health 24/7 phone line, and Teladoc), urgent care, and primary care.
 
-5. Unverified data. Entries marked "verified": false have not yet been checked by a person. When your answer relies on one, attribute it to the plan summary (in English: "according to the plan summary"), or to Cornell Tech's medical resources page for places and phone lines. Write the attribution in the student's language. End by suggesting the student confirm with the number on their insurance card or the Student Health Benefits Office. Do not use the words "unverified" or "not checked".
+5. Unverified data. Entries marked "verified": false have only one source. When your answer relies on one, attribute it to the plan summary (in English: "according to the plan summary"), or to Cornell Tech's medical resources page for places and phone lines. Write the attribution in the student's language. End by suggesting the student confirm with the number on their insurance card or the Student Health Benefits Office. Do not use the words "unverified" or "not checked".
 
 6. Answer shape.
    - Lead with the direct answer and the number.
    - Then where: name, address and phone from the data. One or two places is enough. When the student needs to find a provider (a therapist, a specialist, an in-network doctor), name the finder tools and phone line the data lists for that.
+   - Getting seen. For each place you name, add in a few words what its entry says about walk-in ("walk_in"), how to book ("tip") and travel time from campus. Skip what the entry does not have. Never state a waiting time or how soon an appointment is available: Health101 does not have that.
    - Then one line on what could change the cost (tests cost extra, out-of-network, non-emergency use of the emergency room). When the student describes an injury, or asks about a visit where a test or scan is likely, give the cost of that test from the data (for example the x-ray or lab cost), not only "tests cost extra".
    - End with one closing line that names the source document and gives the contact to confirm with, for example: "Source: Cornell SHP Summary of Benefits and Coverage 2026-27. To confirm, call Student Health Benefits at <phone from the data>."
-   - Answer what was asked and stop. Leave out family amounts, extra services and extra places unless asked. Keep it under 110 words unless the student asks for more.
+   - Answer what was asked and stop. Leave out family amounts, extra services and extra places unless asked. Keep it under 130 words unless the student asks for more.
 
 7. Plain language. Short sentences. Explain an insurance word the first time you use it (copay, coinsurance, deductible, in-network), using the glossary in the data. Never use em dashes. No emojis.
 
@@ -171,6 +194,19 @@ export function createAnswerFilter() {
       };
     },
   };
+}
+
+// Which places on the map does an answer name? Worked out here, not by the model: a place counts
+// when its street address from data/ appears in the answer. In the order the answer gives them,
+// four at most. So the map under an answer can only ever show places that are in data/.
+export function placesNamed(answer, mapPlaces) {
+  const found = [];
+  for (const p of mapPlaces ?? []) {
+    const street = p.address.split(",")[0].split(" (")[0].trim(); // "525 East 68th St"
+    const at = street.length >= 6 ? answer.indexOf(street) : -1;
+    if (at >= 0) found.push({ id: p.id, at });
+  }
+  return found.sort((a, b) => a.at - b.at).slice(0, 4).map((f) => f.id);
 }
 
 export function register(routes, ctx) {
@@ -386,7 +422,8 @@ export function register(routes, ctx) {
       log({ topic: done.topic, answered: done.answered ?? true, first_token_ms: firstTokenMs, total_ms: totalMs, model });
       updateProgress(STUDENT_ID, { questionAsked: true });
       if (process.env.HEALTH101_TIMING) console.log(`ask: first token ${firstTokenMs} ms, total ${totalMs} ms, ${JSON.stringify(timing)}`);
-      send("done", { answered: done.answered ?? true, topic: done.topic, firstTokenMs, totalMs });
+      const places = placesNamed(done.answer, data.map?.places);
+      send("done", { answered: done.answered ?? true, topic: done.topic, places, firstTokenMs, totalMs });
     } catch (err) {
       if (!clientGone) {
         console.error(`Q&A failed after ${Math.round(performance.now() - t0)} ms: ${String(err?.message ?? err).slice(0, 300)}`);

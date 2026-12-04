@@ -35,6 +35,12 @@
 - New student immunization requirements, deadlines and holds
 - A pharmacy on Roosevelt Island; more hotlines
 
+### Map coordinates and travel times (added by Claude Code, Dec 3)
+- **File:** `data/resources/cornell-tech-map.json`. It does not change any fact in the two files above. It adds, per place, a coordinate for drawing a pin and, for urgent care and emergency rooms, a travel time from campus.
+- **Coordinates:** OpenStreetMap Nominatim search, run by `scripts/geocode.mjs`. 17 of 20 places matched at the building. Three are drawn at a neighbouring address on the same block and say so in a `note`: 40 Worth St (Weill Cornell primary care), 25-20 30th Avenue (Mount Sinai Doctors Astoria) and 32-74 Steinway Street (Astoria Urgent Medical Care).
+- **Travel times:** Google Maps transit directions from 2 West Loop Road, fastest option shown, read once at about 7:45 PM on Thursday Dec 3, 2026, rounded to 5 minutes. One reading from one source, so `verified: false`. The slower options Google listed at the same time were 5 to 25 minutes longer.
+- **Needs a human check:** look at each pin once on the map, and decide whether one evening reading is good enough to show, or whether the team wants a daytime reading as well.
+
 ### Still not verified, or not found
 - **Middle third of the Certificate of Coverage** was not read (roughly the benefit-by-benefit sections between abortion services and the Schedule of Benefits). Nothing in the demo depends on it.
 - **Teladoc and urgent care hours** come from provider listings and change. The UI should say "call first".

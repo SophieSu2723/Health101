@@ -57,7 +57,7 @@ The rest of the app (overview, lessons, quiz, plan card) does not need the Q&A a
 
 The day before:
 
-- [ ] `npm run demo`, then `npm run golden -- --grade` in a second terminal. All 14 should pass.
+- [ ] `npm run demo`, then `npm run golden -- --grade` in a second terminal. All 16 should pass.
 - [ ] Open the Canvas course on the Mac and click through the whole demo script once.
 - [ ] Record the screen while doing it. Keep the recording as the backup if the network fails.
 
@@ -85,15 +85,17 @@ In the room, on the Mac:
    coinsurance with a "who pays" bar for each, how costs add up over a plan year, in-network
    next to out-of-network, cards to turn over, a quick check and a recap.
 4. Lesson 2, "Where to go for care" (facts): the four ways to get care as cards, the emergency
-   cards, the urgent care clinics with addresses that open in Google Maps, a quick check and
-   a recap.
+   cards, a map of the emergency rooms with the closest one selected, a map of the urgent care
+   clinics with travel times from campus, a quick check and a recap.
 5. Lesson 3, "Put it into practice" (scenarios): a Saturday night fever, then three questions
    that apply the facts from lessons 1 and 2.
 6. Quiz: six questions about the student's own plan. One of them is a scenario.
 7. After the quiz the "Ask Health101" button appears at the bottom right of every page.
 8. Plan card: costs for common visits, deductible, where to go, who to call.
 9. Ask Health101: the button opens a chat over the page. The three starter buttons ask about a
-   twisted ankle, a fever on Saturday night (in Chinese) and the cost of a Teladoc visit.
+   twisted ankle, a fever on Saturday night (in Chinese) and which pharmacies are in the
+   network (which the data does not have, so it shows the "does not know" answer). When an
+   answer names places, a small map of them appears under it.
    "Back to ..." returns to the exact page the student was on. Opening the chat again starts a
    new conversation.
 10. Mobile app: the quiz result page links to it, or open `/app` directly (the same Tailscale
@@ -124,7 +126,7 @@ the overview page clears it.
 
 A Canvas page gives the embed a frame 800px tall. Every course page is laid out to fit that
 frame with no scrollbar of its own, so the only scrollbar is the Canvas page's. This was
-measured on all 41 screen states (cards turned, questions answered) at frame widths from 900
+measured on all 96 screen states (cards turned, questions answered, each map pin selected) at frame widths from 900
 to 1280px. Below that a page can run a little long and scrolls inside the frame.
 Only the chat scrolls by design, and only its message list.
 
@@ -136,8 +138,8 @@ Only the chat scrolls by design, and only its message list.
   other real values from the plan, never made-up numbers. The Q&A is given only the two
   data files and is told to say "Health101 does not have that yet" plus the Student Health
   Benefits contact when a fact is missing.
-- **All plan facts are still marked unverified.** `docs/SOURCES.md` lists where each came from
-  and what a person still needs to check. In demo mode the "check" notes are hidden. Set
+- **Most facts now have two sources.** `verified: false` means an entry has only one source.
+  `docs/SOURCES.md` lists where each came from and what a person still needs to check. In demo mode the "check" notes are hidden. Set
   `HEALTH101_MODE=dev` to see them, and hover any number to see the file and field it came from.
 - **Navigation, not diagnosis.** The Q&A lists options and costs. It does not say what someone
   has, what to take, or which option fits.
@@ -154,7 +156,7 @@ Only the chat scrolls by design, and only its message list.
 
 ```
 npm run check:content          # every {{token}} in the course resolves to a fact in data/
-npm run golden                 # the 14 questions from docs/QA_BEHAVIOR.md, answers printed
+npm run golden                 # the 16 questions from docs/QA_BEHAVIOR.md, answers printed
 npm run golden -- --grade      # same, plus a first-pass PASS/FAIL from a second model
 npm run golden -- --only 7     # one question
 ```
@@ -173,9 +175,10 @@ first line without 911. The grade is a first pass. A person should still read th
 | `server/index.mjs` | One Node server on `127.0.0.1`: built front end plus a small JSON API. |
 | `server/data.mjs` | Loads the data, fills course tokens, builds the plan card. |
 | `server/qa.mjs` | The Q&A: system prompt, Claude Agent SDK call, streaming, fallback, log. |
+| `server/tiles.mjs` | Map background tiles: fetched from OpenStreetMap once, kept in `var/tiles/`, New York City only. |
 | `server/state.mjs` | Progress for the demo student in `var/state.json`. |
-| `web/src/` | React front end (Vite): `App` (rail and routes), `Welcome`, `Lesson`, `Quiz`, `PlanCard`, `Ask` (the help chat), `Chat` (the conversation both chats share), `Mobile` (the `/app` demo). |
-| `scripts/` | `demo.mjs` (start), `check-content.mjs`, `golden.mjs`. |
+| `web/src/` | React front end (Vite): `App` (rail and routes), `Welcome`, `Lesson`, `Quiz`, `PlanCard`, `Ask` (the help chat), `Chat` (the conversation both chats share), `PlaceMap` (the map, its list and its dialog), `Mobile` (the `/app` demo). |
+| `scripts/` | `demo.mjs` (start), `check-content.mjs`, `golden.mjs`, `geocode.mjs` (looks up map coordinates). |
 | `spikes/` | The two M0 spikes, kept for reference. |
 
 The server sends `Content-Security-Policy: frame-ancestors` for Canvas and no `X-Frame-Options`,
@@ -196,6 +199,24 @@ the chat the input stays pinned at the bottom while the messages scroll.
   fastest of the three on this prompt. Now and then one answer takes about 5 s to start.
 - **Golden questions:** 14 of 14 pass the script checks and the second-model grade.
 
+### Measured again on Dec 3, 2026 (larger data, maps, travel times)
+
+- **Golden questions:** 16 questions now. The script checks pass on all 16. The second-model
+  grade passed 16 of 16 in one full run and 14 of 16 in another. The two it marked down were
+  correct answers that the checklist described in the old data's words, and both passed once
+  the checklist in `docs/QA_BEHAVIOR.md` was brought in line with the data. A person should
+  still read the answers before the pitch.
+- **Q&A speed is slower than on Dec 2.** Over the 16 questions the first words appear after
+  a median of about 2 s. Answers that list places (the twisted ankle question) usually start
+  in 1.5 to 3.5 s, and about one time in three take 5 to 6 s. The model spends a variable
+  amount of silent reasoning before the first word. Cutting the data sent to it from 50 KB to
+  37 KB made no measurable difference, so nothing was cut. The chat shows "Checking your
+  plan" during the wait.
+- **Page fit:** 96 screen states fit the 800px frame at 900, 1000, 1100 and 1280px wide, with
+  no scrolling inside the lesson maps.
+- **Not checked on Dec 3:** the new build inside Canvas on the Mac, and the mobile demo on a
+  real phone. The address through Tailscale answers and serves map tiles.
+
 ### Why answers can never show the model's working notes
 
 At low effort the model sometimes writes working notes, or a draft, into its reply before the
@@ -207,13 +228,38 @@ sees "Checking your plan" a little longer (up to about 12 s in the worst case). 
 reply fails too, the chat shows the fallback message with the Student Health Benefits contact.
 `HEALTH101_FORCE_RETRY=1` forces that second attempt, to test it.
 
+## Maps, travel times and distance
+
+- **Where the pins come from.** `data/resources/cornell-tech-map.json` holds a coordinate for
+  each place in the care locations file, looked up with OpenStreetMap's search by
+  `node scripts/geocode.mjs`. A pin is kept only when the search matched the building. Three
+  addresses the search does not know are drawn at a neighbouring address on the same block
+  and marked `precision: "same block"`. The app drops a pin whose name or address no longer
+  matches the care locations file.
+- **Travel times.** For the four urgent care clinics and five emergency rooms,
+  `travel_from_campus` was read from Google Maps transit directions once, on the evening of
+  Dec 3, 2026, fastest option, rounded to 5 minutes. One source, so `verified: false`. They
+  change with the time of day. Primary care travel notes are Cornell Tech's own, from the care
+  locations file. Re-running the geocode script keeps travel times that are already there.
+- **Distance** is a straight line from campus, worked out from the coordinates and always
+  labelled "in a straight line". Roosevelt Island is across the river from most places, so the
+  travel time is the number that matters.
+- **Where maps appear.** Two screens in Lesson 2, any address in the course, the plan card or
+  the mobile app (it opens a map of all places of that kind with that one selected), and under
+  a chat answer that names places. Every place has an "Open in Google Maps" link.
+- **The chat cannot invent a pin.** The server works out which places an answer named by
+  finding their street addresses from `data/` in the answer text. The model never chooses
+  what goes on the map.
+- **Map background.** The browser asks this app for map tiles, and the server fetches each one
+  from OpenStreetMap once and keeps it in `var/tiles/`. A student's browser never contacts a
+  map company, and a tile that has been shown once works with no internet. Before the pitch,
+  open each map once on the laptop so the tiles are already there. If a tile cannot be
+  loaded, the map shows a blank square and the list beside it still works.
+- **How soon you are seen.** The app shows what the data has: walk-in or not, hours where
+  listed, how to book. It never states a waiting time or how soon an appointment is
+  available, because no source for that exists yet.
+
 ## Not built
 
-Maps are not built yet: an in-app map of the places in `data/` (in lessons, the plan card and
-chat answers), travel times for urgent care and emergency rooms, and how soon each kind of
-care can see you. Addresses already open in Google Maps. The plan for these is waiting on
-Jovian's go-ahead.
-
-The optional items in `docs/BRIEF.md` are not built: the staff view, the language switch (the
-overview says other languages are coming, and the Q&A already answers in the language of the
-question), and the video slot.
+Still not built: a real "near me" (the demo measures everything from campus), a figure for how
+many days ahead primary care usually books, the staff view, and the language switch.

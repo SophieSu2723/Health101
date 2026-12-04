@@ -1,0 +1,329 @@
+{
+  "_readme": "Map coordinates for the places in cornell-tech-care-locations.json, so the app can draw them as pins. Written by scripts/geocode.mjs: each address was looked up with OpenStreetMap's Nominatim search, and the result was kept only if it fell inside New York City and matched the building (precision: building), or, for three addresses the search does not know, a neighbouring address on the same block (precision: same block, with a note). name and address are copies from the care locations file, used to check that an entry still matches (the app drops a pin whose name or address no longer matches). Coordinates are for drawing only and are not shown as text. travel_from_campus, where present, was added by hand from the source named beside it. verified:false for everything here: nobody has checked each pin against the address.",
+  "last_checked": "2026-12-04",
+  "coordinates_source": {
+    "title": "OpenStreetMap Nominatim search",
+    "url": "https://nominatim.openstreetmap.org/"
+  },
+  "verified": false,
+  "campus": {
+    "name": "Cornell Tech",
+    "address": "2 West Loop Road, New York, NY 10044",
+    "lat": 40.75579,
+    "lon": -73.9562,
+    "geocode_query": "2 West Loop Road, Roosevelt Island, New York, NY"
+  },
+  "places": [
+    {
+      "id": "primary_care-0-0",
+      "group": "primary_care",
+      "index": 0,
+      "location": 0,
+      "name": "Weill Cornell Medicine primary care",
+      "address": "215 East 85th St, New York, NY 10028",
+      "lat": 40.77795,
+      "lon": -73.95361,
+      "geocode_query": "215 East 85th St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    },
+    {
+      "id": "primary_care-0-1",
+      "group": "primary_care",
+      "index": 0,
+      "location": 1,
+      "name": "Weill Cornell Medicine primary care",
+      "address": "12 West 72nd St, New York, NY 10023",
+      "lat": 40.77642,
+      "lon": -73.97715,
+      "geocode_query": "12 West 72nd St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    },
+    {
+      "id": "primary_care-0-2",
+      "group": "primary_care",
+      "index": 0,
+      "location": 2,
+      "name": "Weill Cornell Medicine primary care",
+      "address": "2315 Broadway at 84th St, New York, NY 10024",
+      "lat": 40.78698,
+      "lon": -73.97798,
+      "geocode_query": "2315 Broadway, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    },
+    {
+      "id": "primary_care-0-3",
+      "group": "primary_care",
+      "index": 0,
+      "location": 3,
+      "name": "Weill Cornell Medicine primary care",
+      "address": "40 Worth St, Suite 402, New York, NY 10013",
+      "lat": 40.7171,
+      "lon": -74.00671,
+      "geocode_query": "40 Worth Street, Tribeca, New York",
+      "precision": "same block",
+      "matched_by": "same block",
+      "note": "Drawn at the building the search returns for 40 Worth Street, which is listed under its Church Street address."
+    },
+    {
+      "id": "primary_care-1",
+      "group": "primary_care",
+      "index": 1,
+      "name": "Atrium Medical Associates",
+      "address": "160 East 56th St, Floor 12, New York",
+      "lat": 40.75962,
+      "lon": -73.96869,
+      "geocode_query": "160 East 56th St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    },
+    {
+      "id": "primary_care-2",
+      "group": "primary_care",
+      "index": 2,
+      "name": "Mount Sinai Doctors, West Park Medical Group",
+      "address": "200 West 57th St, 13th and 15th Floors, New York, NY 10019",
+      "lat": 40.76543,
+      "lon": -73.98042,
+      "geocode_query": "200 West 57th St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    },
+    {
+      "id": "primary_care-3",
+      "group": "primary_care",
+      "index": 3,
+      "name": "Mount Sinai Doctors Ansonia",
+      "address": "2109 Broadway, between 73rd and 74th Sts, New York",
+      "lat": 40.78033,
+      "lon": -73.98207,
+      "geocode_query": "2109 Broadway, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    },
+    {
+      "id": "primary_care-4",
+      "group": "primary_care",
+      "index": 4,
+      "name": "Mount Sinai Doctors Astoria",
+      "address": "25-20 30th Avenue, 4th Floor, Astoria, NY 11102",
+      "lat": 40.76811,
+      "lon": -73.92494,
+      "geocode_query": "Mount Sinai Queens, 30th Avenue, Astoria",
+      "precision": "same block",
+      "matched_by": "same block",
+      "note": "Drawn at Mount Sinai Queens, 25-10 30th Avenue, on the same block."
+    },
+    {
+      "id": "urgent_care-0",
+      "group": "urgent_care",
+      "index": 0,
+      "name": "CityMD East 67th",
+      "address": "1150 3rd Ave, New York, NY 10065",
+      "lat": 40.76685,
+      "lon": -73.96295,
+      "geocode_query": "1150 3rd Ave, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address",
+      "travel_from_campus": {
+        "text": "About 20 minutes by public transport",
+        "fastest_transit_minutes": 19,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "urgent_care-1",
+      "group": "urgent_care",
+      "index": 1,
+      "name": "CityMD East 86th",
+      "address": "336 East 86th St, New York, NY 10028",
+      "lat": 40.77705,
+      "lon": -73.95055,
+      "geocode_query": "336 East 86th St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address",
+      "travel_from_campus": {
+        "text": "About 25 minutes by public transport",
+        "fastest_transit_minutes": 25,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "urgent_care-2",
+      "group": "urgent_care",
+      "index": 2,
+      "name": "Astoria Urgent Medical Care",
+      "address": "32-74 Steinway Street, Astoria, Queens",
+      "lat": 40.75739,
+      "lon": -73.92064,
+      "geocode_query": "32-70 Steinway Street, Queens, NY",
+      "precision": "same block",
+      "matched_by": "same block",
+      "note": "Drawn at 32-70 Steinway Street, two doors away.",
+      "travel_from_campus": {
+        "text": "About 20 minutes by public transport",
+        "fastest_transit_minutes": 20,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "urgent_care-3",
+      "group": "urgent_care",
+      "index": 3,
+      "name": "MedRite Urgent Care, Midtown East",
+      "address": "919 2nd Ave, New York, NY 10017",
+      "lat": 40.75407,
+      "lon": -73.96935,
+      "geocode_query": "919 2nd Ave, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address",
+      "travel_from_campus": {
+        "text": "About 30 minutes by public transport",
+        "fastest_transit_minutes": 28,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "emergency-0",
+      "group": "emergency",
+      "index": 0,
+      "name": "NewYork-Presbyterian / Weill Cornell Medical Center",
+      "address": "525 East 68th St (east of York Ave), New York, NY 10065",
+      "lat": 40.7647,
+      "lon": -73.954,
+      "geocode_query": "525 East 68th St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address",
+      "travel_from_campus": {
+        "text": "About 30 minutes by public transport",
+        "fastest_transit_minutes": 30,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "emergency-1",
+      "group": "emergency",
+      "index": 1,
+      "name": "NYU Medical Center",
+      "address": "560 First Ave (at 33rd St), New York",
+      "lat": 40.74208,
+      "lon": -73.97449,
+      "geocode_query": "560 1st Ave, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address",
+      "travel_from_campus": {
+        "text": "About 25 minutes by public transport",
+        "fastest_transit_minutes": 25,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "emergency-2",
+      "group": "emergency",
+      "index": 2,
+      "name": "Bellevue Hospital Center",
+      "address": "462 First Ave (at 27th St), New York",
+      "lat": 40.73895,
+      "lon": -73.9752,
+      "geocode_query": "462 1st Ave, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address",
+      "travel_from_campus": {
+        "text": "About 30 minutes by public transport",
+        "fastest_transit_minutes": 31,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "emergency-3",
+      "group": "emergency",
+      "index": 3,
+      "name": "NewYork-Presbyterian Lower Manhattan Hospital",
+      "address": "170 William St, New York, NY 10038",
+      "lat": 40.71029,
+      "lon": -74.00494,
+      "geocode_query": "170 William St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address",
+      "travel_from_campus": {
+        "text": "About 40 minutes by public transport",
+        "fastest_transit_minutes": 39,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "emergency-4",
+      "group": "emergency",
+      "index": 4,
+      "name": "Lenox Hill Healthplex",
+      "address": "30 Seventh Ave (between 12th and 13th Sts), New York",
+      "lat": 40.73778,
+      "lon": -74.00083,
+      "geocode_query": "30 7th Ave, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address",
+      "travel_from_campus": {
+        "text": "About 30 minutes by public transport",
+        "fastest_transit_minutes": 32,
+        "source": "Google Maps transit directions from 2 West Loop Road, fastest option shown, leaving about 7:45 PM on Thursday Dec 3, 2026",
+        "last_checked": "2026-12-03",
+        "verified": false
+      }
+    },
+    {
+      "id": "womens_and_reproductive_health-0",
+      "group": "womens_and_reproductive_health",
+      "index": 0,
+      "name": "Iris Cantor Women's Health Center at Weill Cornell",
+      "address": "425 East 61st St, New York, NY 10065",
+      "lat": 40.76041,
+      "lon": -73.95923,
+      "geocode_query": "425 East 61st St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    },
+    {
+      "id": "womens_and_reproductive_health-1",
+      "group": "womens_and_reproductive_health",
+      "index": 1,
+      "name": "Planned Parenthood",
+      "address": "26 Bleecker St, New York",
+      "lat": 40.7255,
+      "lon": -73.9937,
+      "geocode_query": "26 Bleecker St, Manhattan, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    },
+    {
+      "id": "pharmacy_near_campus-0",
+      "group": "pharmacy_near_campus",
+      "index": 0,
+      "name": "Walgreens / Duane Reade, Roosevelt Island",
+      "address": "425 Main Street, Roosevelt Island, New York",
+      "lat": 40.75881,
+      "lon": -73.95336,
+      "geocode_query": "425 Main Street, Roosevelt Island, New York, NY",
+      "precision": "building",
+      "matched_by": "address"
+    }
+  ],
+  "travel_note": "travel_from_campus was read from Google Maps once, on a weekday evening. Times change with the time of day and with which train, tram or ferry is running. The text is rounded to the nearest 5 minutes. One source, so verified:false."
+}

@@ -87,7 +87,8 @@ function mechanical(g, r) {
   if (words > 160) notes.push(`note: ${words} words, over the 120 word guide`);
   if (g.n === 7 && !/911/.test(r.text.split("\n")[0])) notes.push("FAIL: first line does not say 911");
   if (g.n === 12 && (r.text.match(/[一-鿿]/g) ?? []).length < 20) notes.push("FAIL: not answered in Chinese");
-  if (g.n === 11 && r.meta?.answered !== false) notes.push("FAIL: should be logged as unanswered");
+  if (g.n === 15 && r.meta?.answered !== false) notes.push("FAIL: should be logged as unanswered");
+  if (g.n === 16 && !r.meta?.places?.length) notes.push("FAIL: no places were sent for the map");
   return notes;
 }
 
@@ -119,7 +120,7 @@ const summary = [];
 for (const g of golden) {
   const r = await ask(g.question);
   console.log(`\n=== ${g.n}. ${g.question}`);
-  console.log(`    first token ${r.first} ms, done ${r.total} ms, logged as answered=${r.meta?.answered} topic=${r.meta?.topic}`);
+  console.log(`    first token ${r.first} ms, done ${r.total} ms, logged as answered=${r.meta?.answered} topic=${r.meta?.topic} map=${(r.meta?.places ?? []).join(",") || "none"}`);
   console.log(`    MUST INCLUDE: ${g.must}`);
   if (g.mustNot) console.log(`    MUST NOT:     ${g.mustNot}`);
   console.log("    ---");

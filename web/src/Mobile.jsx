@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getBootstrap } from "./api.js";
 import { strings } from "./strings.js";
 import { AppContext, ChatIcon, Fact, Phone } from "./ui.jsx";
+import { MapProvider, MapHost } from "./PlaceMap.jsx";
 import { ChatThread } from "./Chat.jsx";
 import "./mobile.css";
 
@@ -152,7 +153,12 @@ export default function Mobile() {
             sample: true,
             messages: [
               { role: "student", text: flat(c.question) },
-              { role: "health101", text: flat(c.answer) },
+              // An example answer that gives a place's street address gets the same map as a live one.
+              {
+                role: "health101",
+                text: flat(c.answer),
+                places: (b.map?.places ?? []).filter((p) => flat(c.answer).includes(p.address.split(",")[0].split(" (")[0])).slice(0, 4).map((p) => p.id),
+              },
             ],
           })),
         );
@@ -212,6 +218,7 @@ export default function Mobile() {
 
   return (
     <AppContext.Provider value={ctx}>
+      <MapProvider map={boot.map}>
       <div className="m-stage">
         <div className="m-about">
           <p className="m-about-title">{m.caption}</p>
@@ -358,8 +365,10 @@ export default function Mobile() {
               </section>
             </div>
           )}
+          <MapHost />
         </div>
       </div>
+      </MapProvider>
     </AppContext.Provider>
   );
 }

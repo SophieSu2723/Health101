@@ -108,3 +108,11 @@
 @media (prefers-reduced-motion: reduce) {
   .m-drawer, .m-sheet { animation: none; }
 }
+
+/* The map dialog stays inside the phone, map on top and the list under it. */
+.m-phone .map-overlay { position: absolute; padding: 0; z-index: 12; display: flex; align-items: stretch; }
+.m-phone .map-dialog { flex: 1; width: 100%; min-height: 0; max-height: none; border-radius: 0; padding: 40px 12px 10px; overflow: hidden; }
+.m-phone .map-dialog .placesview { height: auto; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 40% minmax(0, 1fr); }
+.m-chat .mapbubble { width: 268px; }
+.m-chat .chat-scroll { overflow-x: hidden; }
+.m-chat .mapbubble .placemap { height: 160px; }

@@ -16,10 +16,22 @@
           "heading": "You are covered by the {{plan.name}}",
           "text": "In the United States you usually pay part of the cost each time you get care. How much depends on your plan. This lesson explains how yours works, with the numbers from your own plan for {{plan.year}}.",
           "stats": [
-            { "label": "A doctor visit", "value": "{{primary_care.in_network}}" },
-            { "label": "Your yearly deductible", "value": "{{deductible.in_network}}" },
-            { "label": "The most you pay in a year", "value": "{{out_of_pocket_limit.in_network}}" },
-            { "label": "An emergency ambulance", "value": "{{ambulance.in_network}}" }
+            {
+              "label": "A doctor visit",
+              "value": "{{primary_care.in_network}}"
+            },
+            {
+              "label": "Your yearly deductible",
+              "value": "{{deductible.in_network}}"
+            },
+            {
+              "label": "The most you pay in a year",
+              "value": "{{out_of_pocket_limit.in_network}}"
+            },
+            {
+              "label": "An emergency ambulance",
+              "value": "{{ambulance.in_network}}"
+            }
           ],
           "stats_note": "In-network amounts for one person.",
           "aside": "Your plan is administered by {{plan.administrator}}. Their name is on your insurance card and on your bills."
@@ -85,12 +97,40 @@
           "type": "table",
           "heading": "Stay in-network when you can",
           "text": "{{glossary.in_network}} {{glossary.out_of_network}}",
-          "columns": ["What you pay for", "In-network", "Out-of-network"],
+          "columns": [
+            "What you pay for",
+            "In-network",
+            "Out-of-network"
+          ],
           "rows": [
-            { "label": "Doctor visit", "values": ["{{primary_care.in_network}}", "{{primary_care.out_of_network}}"] },
-            { "label": "Specialist visit", "values": ["{{specialist.in_network}}", "{{specialist.out_of_network}}"] },
-            { "label": "X-ray or blood work", "values": ["{{diagnostic_test.in_network}}", "{{diagnostic_test.out_of_network}}"] },
-            { "label": "Your yearly deductible", "values": ["{{deductible.in_network}}", "{{deductible.out_of_network}}"] }
+            {
+              "label": "Doctor visit",
+              "values": [
+                "{{primary_care.in_network}}",
+                "{{primary_care.out_of_network}}"
+              ]
+            },
+            {
+              "label": "Specialist visit",
+              "values": [
+                "{{specialist.in_network}}",
+                "{{specialist.out_of_network}}"
+              ]
+            },
+            {
+              "label": "X-ray or blood work",
+              "values": [
+                "{{diagnostic_test.in_network}}",
+                "{{diagnostic_test.out_of_network}}"
+              ]
+            },
+            {
+              "label": "Your yearly deductible",
+              "values": [
+                "{{deductible.in_network}}",
+                "{{deductible.out_of_network}}"
+              ]
+            }
           ],
           "footnote": "To find doctors who are in-network, call the Aetna provider directory line: {{contacts.aetna_provider_line.phone}}."
         },
@@ -106,7 +146,7 @@
             },
             {
               "front": "Is dental or eye care covered?",
-              "back": "Adult dental care: {{adult_dental.in_network}}. Routine adult eye care: {{adult_vision.in_network}}. {{adult_dental.notes}}"
+              "back": "Adult dental care: {{adult_dental.in_network}}. Routine adult eye care: {{adult_vision.in_network}}. Cornell offers separate optional dental and vision plans. The Student Health Benefits Office can tell you how to enroll: {{contacts.student_health_benefits.phone}}."
             },
             {
               "front": "What is the most I could pay in a year?",
@@ -158,12 +198,12 @@
             {
               "front": "Talk to someone now",
               "sub": "A phone or video visit, from wherever you are.",
-              "back": "Cornell Health has a phone line that is open 24 hours: {{anytime.cornell_health_247.phone}}. A health care provider can help you decide what to do next. Your plan also includes Teladoc video visits at any hour."
+              "back": "Cornell Health has a phone line that is open 24 hours: {{anytime.cornell_health_247.phone}}. A health care provider can help you decide what to do next. Your plan also includes Teladoc video visits at any hour: {{telehealth.in_network}}."
             },
             {
               "front": "Urgent care",
               "sub": "A walk-in clinic for things that need attention soon but are not life-threatening.",
-              "back": "Cost on your plan: {{urgent_care.in_network}}. Tests cost extra. One that accepts your plan: {{urgent_care[0].name}}, {{urgent_care[0].address}}, {{urgent_care[0].phone}}. Call first to check that it is open."
+              "back": "Cost on your plan: {{urgent_care.in_network}}. Tests cost extra. You can walk in without an appointment. One that accepts your plan: {{urgent_care[0].name}}, {{urgent_care[0].address}}, {{urgent_care[0].phone}}. Call first to check that it is open."
             },
             {
               "front": "Primary care",
@@ -199,24 +239,29 @@
           ]
         },
         {
-          "type": "table",
-          "variant": "places",
+          "type": "map",
+          "group": "emergency",
+          "select": "nearest",
+          "heading": "Emergency rooms on Cornell Tech's list",
+          "text": "The one Cornell Tech describes as closest to campus is selected. In an emergency, call 911 first.",
+          "footnote": "An emergency room visit on your plan: {{emergency_room.in_network}}."
+        },
+        {
+          "type": "map",
+          "group": "urgent_care",
           "heading": "Urgent care clinics on Cornell Tech's list",
-          "text": "Cornell Tech says these clinics accept the Student Health Plan. Select an address to open it in Google Maps.",
-          "columns": ["Clinic", "Address", "Phone"],
-          "rows": [
-            { "label": "{{urgent_care[0].name}}", "values": ["{{urgent_care[0].address}}", "{{urgent_care[0].phone}}"] },
-            { "label": "{{urgent_care[1].name}}", "values": ["{{urgent_care[1].address}}", "{{urgent_care[1].phone}}"] },
-            { "label": "{{urgent_care[2].name}}", "values": ["{{urgent_care[2].address}}", "{{urgent_care[2].phone}}"] },
-            { "label": "{{urgent_care[3].name}}", "values": ["{{urgent_care[3].address}}", "{{urgent_care[3].phone}}"] }
-          ],
-          "footnote": "A visit at any of them: {{urgent_care.in_network}}. Health101 does not have their opening hours yet, so call first to check that the clinic is open."
+          "text": "Cornell Tech says these clinics accept the Student Health Plan. Select a clinic to see where it is from campus.",
+          "footnote": "A visit at any of them: {{urgent_care.in_network}}. Opening hours can change, so call first."
         },
         {
           "type": "check",
           "heading": "Quick check",
           "question": "Your roommate has trouble breathing. What do you do first?",
-          "options": ["Look up the nearest urgent care", "Call 911", "Email the Student Health Benefits Office"],
+          "options": [
+            "Look up the nearest urgent care",
+            "Call 911",
+            "Email the Student Health Benefits Office"
+          ],
           "correct_index": 1,
           "feedback": "Call 911. Emergency ambulance on your plan: {{ambulance.in_network}}."
         },
@@ -306,33 +351,53 @@
     "questions": [
       {
         "question": "What is your copay for an in-network urgent care visit?",
-        "options": ["{{primary_care.in_network}}", "{{urgent_care.in_network}}", "{{emergency_room.in_network}}"],
+        "options": [
+          "{{primary_care.in_network}}",
+          "{{urgent_care.in_network}}",
+          "{{emergency_room.in_network}}"
+        ],
         "correct_index": 1,
         "feedback": "Urgent care is {{urgent_care.in_network}}. Tests cost extra. One that accepts your plan: {{urgent_care[0].name}}, {{urgent_care[0].address}}."
       },
       {
         "question": "What does an emergency ambulance cost on your plan?",
-        "options": ["{{emergency_room.in_network}}", "{{ambulance.in_network}}", "{{diagnostic_test.in_network}}"],
+        "options": [
+          "{{emergency_room.in_network}}",
+          "{{ambulance.in_network}}",
+          "{{diagnostic_test.in_network}}"
+        ],
         "correct_index": 1,
         "feedback": "{{ambulance.in_network}}. {{ambulance.notes}} Do not avoid calling 911 because of cost."
       },
       {
         "question": "What is your in-network deductible for the plan year?",
-        "options": ["{{deductible.in_network}}", "{{deductible.out_of_network}}", "{{out_of_pocket_limit.in_network}}"],
+        "options": [
+          "{{deductible.in_network}}",
+          "{{deductible.out_of_network}}",
+          "{{out_of_pocket_limit.in_network}}"
+        ],
         "correct_index": 0,
         "feedback": "{{glossary.deductible}} Yours is {{deductible.in_network}} in-network and {{deductible.out_of_network}} out-of-network. {{out_of_pocket_limit.in_network}} is your out-of-pocket limit."
       },
       {
         "question": "Do you need a referral to see a specialist on this plan?",
-        "options": ["Yes, from a primary care doctor", "No, you can book directly", "Only with approval from the international student office"],
+        "options": [
+          "Yes, from a primary care doctor",
+          "No, you can book directly",
+          "Only with approval from the international student office"
+        ],
         "correct_index": 1,
         "feedback": "This plan does not require referrals. An in-network specialist visit is {{specialist.in_network}}."
       },
       {
         "question": "How does your plan cover adult dental care?",
-        "options": ["{{ambulance.in_network}}", "{{primary_care.in_network}}", "{{adult_dental.in_network}}"],
+        "options": [
+          "{{ambulance.in_network}}",
+          "{{primary_care.in_network}}",
+          "{{adult_dental.in_network}}"
+        ],
         "correct_index": 2,
-        "feedback": "Adult dental care: {{adult_dental.in_network}}. {{adult_dental.notes}}"
+        "feedback": "Adult dental care: {{adult_dental.in_network}}. Cornell offers separate optional dental and vision plans. The Student Health Benefits Office can tell you how to enroll: {{contacts.student_health_benefits.phone}}."
       },
       {
         "kind": "scenario",
