@@ -220,21 +220,7 @@ export default function Mobile() {
     <AppContext.Provider value={ctx}>
       <MapProvider map={boot.map}>
       <div className="m-stage">
-        <div className="m-about">
-          <p className="m-about-title">{m.caption}</p>
-          <p>{m.captionDetail}</p>
-          <a href="./">{m.course}</a>
-        </div>
-
         <div className="m-phone">
-          <div className="m-status" aria-hidden="true">
-            <span>9:41</span>
-            <span className="m-status-right">
-              <i className="m-signal" />
-              <i className="m-battery" />
-            </span>
-          </div>
-
           <header className="m-head">
             <button className="m-icon" onClick={() => setDrawer(true)} aria-label={m.openChats}>
               <Icon d={ICONS.menu} />

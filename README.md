@@ -93,9 +93,9 @@ In the room, on the Mac:
 7. After the quiz the "Ask Health101" button appears at the bottom right of every page.
 8. Plan card: costs for common visits, deductible, where to go, who to call.
 9. Ask Health101: the button opens a chat over the page. The three starter buttons ask about a
-   twisted ankle, a fever on Saturday night (in Chinese) and which pharmacies are in the
-   network (which the data does not have, so it shows the "does not know" answer). When an
-   answer names places, a small map of them appears under it.
+   twisted ankle, a fever on Saturday night (in Chinese) and the cost of an ambulance. When
+   an answer names places, a small map of them appears under it. To show what happens when
+   the data has no answer, type "Which pharmacies near campus are in my network?".
    "Back to ..." returns to the exact page the student was on. Opening the chat again starts a
    new conversation.
 10. Mobile app: the quiz result page links to it, or open `/app` directly (the same Tailscale
@@ -120,7 +120,8 @@ the overview page clears it.
   A real app would need a decision on storing chat history, since chats can describe health.
 - "My plan" is the plan card. The avatar opens a settings sheet that shows the signed-in
   student. The settings rows do nothing.
-- On a wide screen the app is drawn inside a phone frame. On a phone it fills the screen.
+- On a wide screen the app is one phone-sized screen (390 by 844, or the window height if
+  that is less) centred on a plain page. On a phone it fills the screen.
 
 ### Sized for the Canvas page iframe
 

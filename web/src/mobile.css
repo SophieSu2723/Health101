@@ -1,21 +1,15 @@
-/* The mobile app demo (/app). On a wide screen the app is drawn inside a phone frame beside a
-   short caption. On a real phone it fills the screen and the frame, caption and fake status
-   bar are gone. Chat bubbles, the composer and plan rows reuse the classes in styles.css. */
+/* The mobile app demo (/app). On a wide screen it is one phone-sized screen (390 by 844, or
+   the window height if that is less) centred on a plain page, with nothing around it. On a
+   real phone it fills the screen. Chat bubbles, the composer and plan rows reuse the classes
+   in styles.css. */
 
-.m-stage { height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; gap: 48px; padding: 20px; background: linear-gradient(160deg, #e3ecf7, #f0f2f5 60%); overflow: hidden; }
-.m-about { max-width: 260px; display: grid; gap: 8px; color: var(--muted); font-size: 15px; line-height: 1.5; }
-.m-about-title { font-size: 24px; font-weight: 750; color: var(--blue-dark); line-height: 1.2; }
-.m-about a { font-size: 14px; font-weight: 600; }
+.m-stage { height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; background: #dfe4ea; overflow: hidden; }
 
-.m-phone { position: relative; flex: none; width: 390px; height: min(800px, calc(100dvh - 40px)); background: var(--white); border-radius: 44px; border: 10px solid #1c2733; box-shadow: 0 24px 60px rgba(14, 40, 80, 0.28); display: flex; flex-direction: column; overflow: hidden; }
+.m-phone { position: relative; flex: none; width: 390px; height: min(844px, 100dvh); background: var(--white); box-shadow: 0 2px 24px rgba(14, 40, 80, 0.16); display: flex; flex-direction: column; overflow: hidden; }
 .m-phone .state { margin: auto; }
 
-.m-status { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 10px 26px 4px; font-size: 13px; font-weight: 700; background: var(--blue-dark); color: var(--white); }
-.m-status-right { display: flex; align-items: center; gap: 6px; }
-.m-signal { width: 16px; height: 10px; background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 4px, currentColor 4px 7px, transparent 7px 8px, currentColor 8px 11px, transparent 11px 12px, currentColor 12px 15px); clip-path: polygon(0 60%, 100% 0, 100% 100%, 0 100%); }
-.m-battery { width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; background: linear-gradient(90deg, currentColor 0 78%, transparent 78%); background-clip: content-box; padding: 1px; }
 
-.m-head { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 10px 10px; background: var(--blue-dark); color: var(--white); }
+.m-head { flex: none; display: flex; align-items: center; gap: 4px; padding: 10px 10px 10px; background: var(--blue-dark); color: var(--white); }
 .m-title { flex: 1; min-width: 0; display: grid; line-height: 1.2; padding-left: 4px; }
 .m-title strong { font-size: 17px; }
 .m-title span { font-size: 12px; color: #cfe0f4; }
@@ -93,15 +87,10 @@
 @keyframes m-in-left { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes m-in-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* Not wide enough for the caption beside the phone */
-@media (max-width: 760px) {
-  .m-about { display: none; }
-}
-/* A real phone: no frame, no fake status bar */
+/* A real phone: the app fills the screen */
 @media (max-width: 520px) {
-  .m-stage { padding: 0; background: var(--white); }
-  .m-phone { width: 100%; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
-  .m-status { display: none; }
+  .m-stage { background: var(--white); }
+  .m-phone { width: 100%; height: 100dvh; box-shadow: none; }
   .m-head { padding-top: max(10px, env(safe-area-inset-top)); }
   .m-tabs { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 }
@@ -111,7 +100,7 @@
 
 /* The map dialog stays inside the phone, map on top and the list under it. */
 .m-phone .map-overlay { position: absolute; padding: 0; z-index: 12; display: flex; align-items: stretch; }
-.m-phone .map-dialog { flex: 1; width: 100%; min-height: 0; max-height: none; border-radius: 0; padding: 40px 12px 10px; overflow: hidden; }
+.m-phone .map-dialog { flex: 1; width: 100%; min-height: 0; max-height: none; border-radius: 0; padding: 14px 12px 10px; overflow: hidden; }
 .m-phone .map-dialog .placesview { height: auto; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 40% minmax(0, 1fr); }
 .m-chat .mapbubble { width: 268px; }
 .m-chat .chat-scroll { overflow-x: hidden; }

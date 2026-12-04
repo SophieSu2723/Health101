@@ -152,7 +152,7 @@ export const strings = {
       starters: [
         "I twisted my ankle, where should I go and what will it cost?",
         "我发烧了，周六晚上应该去哪里？",
-        "Which pharmacies near campus are in my network?",
+        "How much is an ambulance?",
       ],
       placeholder: "Ask about your plan",
       send: "Send",
@@ -164,8 +164,6 @@ export const strings = {
       note: "Health101 does not give medical advice. Do not share personal medical details. In an emergency, call 911.",
     },
     mobile: {
-      caption: "Health101 mobile app",
-      captionDetail: "Demo. The same plan, places and answers as the course, on your phone.",
       tagline: "Ask about your plan",
       chats: "Chats",
       newChat: "New chat",
@@ -189,7 +187,6 @@ export const strings = {
       signOut: "Sign out",
       done: "Done",
       planIntro: "Your plan card",
-      course: "Open the onboarding course",
     },
     reset: "Reset demo",
     resetConfirm: "Clear the demo student's progress?",
