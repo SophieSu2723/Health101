@@ -376,16 +376,6 @@
         "feedback": "{{ambulance.in_network}}. {{ambulance.notes}} Do not avoid calling 911 because of cost."
       },
       {
-        "question": "What is your in-network deductible for the plan year?",
-        "options": [
-          "{{deductible.in_network}}",
-          "{{deductible.out_of_network}}",
-          "{{out_of_pocket_limit.in_network}}"
-        ],
-        "correct_index": 0,
-        "feedback": "{{glossary.deductible}} Yours is {{deductible.in_network}} in-network and {{deductible.out_of_network}} out-of-network. {{out_of_pocket_limit.in_network}} is your out-of-pocket limit."
-      },
-      {
         "question": "Do you need a referral to see a specialist on this plan?",
         "options": [
           "Yes, from a primary care doctor",
@@ -415,6 +405,17 @@
         ],
         "correct_index": 1,
         "feedback": "The visit is {{urgent_care.in_network}}. The x-ray is billed separately: {{diagnostic_test.in_network}}."
+      },
+      {
+        "kind": "scenario",
+        "question": "It is your first month in New York and you have not paid anything toward your deductible yet. A doctor prescribes a generic medicine. What do you pay for it at an in-network pharmacy?",
+        "options": [
+          "{{rx_generic.in_network}}",
+          "The full price, because you have not paid your deductible yet",
+          "{{diagnostic_test.in_network}}, the same as an x-ray or blood work"
+        ],
+        "correct_index": 0,
+        "feedback": "A generic prescription: {{rx_generic.in_network}}. Deductible: {{glossary.deductible}} Yours is {{deductible.in_network}} in-network."
       }
     ]
   }

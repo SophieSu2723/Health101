@@ -90,7 +90,7 @@ In the room, on the Mac:
    clinics with travel times from campus, a quick check and a recap.
 5. Lesson 3, "Put it into practice" (scenarios): a Saturday night fever, then three questions
    that apply the facts from lessons 1 and 2.
-6. Quiz: six questions about the student's own plan. One of them is a scenario.
+6. Quiz: six questions about the student's own plan. The last two are scenarios.
 7. After the quiz the "Ask Health101" button appears at the bottom right of every page.
 8. Plan card: costs for common visits, deductible, where to go, who to call.
 9. Ask Health101: the button opens a chat over the page. The three starter buttons ask about a
