@@ -11,6 +11,7 @@ export const PLAN_FILE = "data/plans/cornell-shp-2026-27.json";
 export const PLACES_FILE = "data/resources/cornell-tech-care-locations.json";
 export const COURSE_FILE = "content/course-cornell-tech-shp-2026-27.json";
 export const CONFIG_FILE = "config/demo.json";
+export const SAMPLE_CHATS_FILE = "content/mobile-sample-chats.json";
 
 const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, ROOT), "utf8"));
 export const readText = (rel) => readFileSync(new URL(rel, ROOT), "utf8");
@@ -19,6 +20,12 @@ const usd = (n) => `$${Number(n).toLocaleString("en-US")}`;
 
 function fact(file, path, value, verified, source) {
   return { value: String(value), file, path, verified: verified === true, source: source ?? null };
+}
+
+// An address fact also carries what to search for on a map: the place's name and that address,
+// both copied from the data. The UI turns it into a Google Maps link.
+function withMap(addressFact, name) {
+  return { ...addressFact, map: name ? `${name}, ${addressFact.value}` : addressFact.value };
 }
 
 // Names used in the module content for phone lines that have no id in the data file.
@@ -44,7 +51,35 @@ export function createResolver(plan, places) {
       const idx = sel === "nearest" ? list.findIndex((x) => x.nearest === true) : Number(sel);
       const item = list[idx];
       if (!item || typeof item[field] !== "string") return null;
-      return fact(PLACES_FILE, `${group}[${idx}].${field}`, item[field], item.verified, placesSource);
+      const f = fact(PLACES_FILE, `${group}[${idx}].${field}`, item[field], item.verified, placesSource);
+      return field === "address" ? withMap(f, item.name) : f;
+    }
+
+    // primary_care[0].locations[0].address : one office of a provider that has several
+    if ((m = /^(\w+)\[(\d+)\]\.locations\[(\d+)\]\.(\w+)$/.exec(expr))) {
+      const [, group, idx, loc, field] = m;
+      const item = places[group]?.[Number(idx)];
+      const office = item?.locations?.[Number(loc)];
+      if (!office || typeof office[field] !== "string") return null;
+      const f = fact(PLACES_FILE, `${group}[${idx}].locations[${loc}].${field}`, office[field], item.verified, placesSource);
+      return field === "address" ? withMap(f, item.name) : f;
+    }
+
+    // plan.name, plan.year, plan.administrator : which plan this is
+    if ((m = /^plan\.(name|year|administrator)$/.exec(expr))) {
+      if (m[1] === "administrator") {
+        const a = plan.administrator;
+        return a?.value ? fact(PLAN_FILE, "administrator.value", a.value, a.verified, sourceTitle(a.source)) : null;
+      }
+      const key = m[1] === "name" ? "plan_name" : "plan_year";
+      return typeof plan[key] === "string" ? { ...fact(PLAN_FILE, key, plan[key], true, null), definition: true } : null;
+    }
+
+    // deductible.definition, out_of_pocket_limit.definition : the plan file's own wording
+    if ((m = /^(deductible|out_of_pocket_limit)\.definition$/.exec(expr))) {
+      const item = plan[m[1]];
+      if (typeof item?.definition !== "string") return null;
+      return { ...fact(PLAN_FILE, `${m[1]}.definition`, item.definition, true, null), definition: true };
     }
 
     // anytime.cornell_health_247.phone : an always-open phone line
@@ -111,7 +146,7 @@ export function createResolver(plan, places) {
   return { resolve, render };
 }
 
-const SKIP_KEYS = new Set(["_readme", "id", "type", "kind", "columns", "correct_index", "estimated_minutes"]);
+const SKIP_KEYS = new Set(["_readme", "id", "type", "kind", "variant", "visual", "columns", "correct_index", "estimated_minutes"]);
 
 function renderDeep(node, render, missing) {
   if (typeof node === "string") return render(node, missing);
@@ -149,14 +184,14 @@ function buildPlanCard(plan, places) {
       typeof p[field] === "string" ? fact(PLACES_FILE, `${base}.${field}`, p[field], p.verified, placesSource) : null;
     return {
       name: f("name"),
-      address: f("address"),
+      address: f("address") ? withMap(f("address"), p.name) : null,
       phone: f("phone"),
       travel: f("travel"),
       note: f("note"),
       tip: f("tip"),
       locations: Array.isArray(p.locations)
         ? p.locations.map((loc, i) => ({
-            address: fact(PLACES_FILE, `${base}.locations[${i}].address`, loc.address, p.verified, placesSource),
+            address: withMap(fact(PLACES_FILE, `${base}.locations[${i}].address`, loc.address, p.verified, placesSource), p.name),
             travel: loc.travel
               ? fact(PLACES_FILE, `${base}.locations[${i}].travel`, loc.travel, p.verified, placesSource)
               : null,
@@ -243,12 +278,15 @@ export function loadAll() {
   const { resolve, render } = createResolver(plan, places);
   const missing = [];
   const course = renderDeep(courseRaw, render, missing);
+  // Example conversations for the mobile app's chat list, filled from data/ the same way.
+  const sampleChats = renderDeep(readJson(SAMPLE_CHATS_FILE).chats, render, missing);
   return {
     plan,
     places,
     config,
     course,
     courseRaw,
+    sampleChats,
     planCard: buildPlanCard(plan, places),
     missingTokens: missing,
     resolve,

@@ -18,6 +18,7 @@ const walk = (node) => {
 };
 walk(d.course);
 walk(d.planCard);
+walk(d.sampleChats);
 
 for (const lesson of d.course.lessons) {
   console.log(`Lesson "${flat(lesson.title)}": ${lesson.screens.length} screens (${lesson.screens.map((s) => s.type).join(", ")})`);
@@ -30,7 +31,8 @@ const questions = d.course.quiz.questions;
 const scenarios = questions.filter((q) => q.kind === "scenario").length;
 console.log(`Quiz: ${questions.length} questions, ${scenarios} of them scenarios.`);
 for (const q of questions) console.log(`  q      ${flat(q.question)}  ->  ${flat(q.options[q.correct_index])}`);
-console.log(`Facts shown in the course and plan card: ${facts} (${unverified} not yet verified against the source).`);
+console.log(`Mobile app sample chats: ${d.sampleChats.length}.`);
+console.log(`Facts shown in the course, plan card and sample chats: ${facts} (${unverified} not yet verified against the source).`);
 
 let bad = false;
 for (const q of [...questions, ...d.course.lessons.flatMap((l) => l.screens.filter((s) => s.type === "check"))]) {

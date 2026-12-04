@@ -96,6 +96,12 @@ export default function Quiz({ quiz, last, record, go }) {
           <h2 className="screen-title big">{t.doneTitle}</h2>
           <p className="result-score">{t.doneScore(result.correct, result.total)}</p>
           <p className="callout">{t.askNow}</p>
+          <p className="fineprint">
+            {t.mobile}:{" "}
+            <a href="app" target="_blank" rel="noopener">
+              {t.mobileLink} <span aria-hidden="true">↗</span>
+            </a>
+          </p>
           <div className="actions">
             <button className="btn primary large" onClick={() => go({ page: "plan" })}>
               {t.toPlan}

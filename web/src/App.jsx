@@ -214,6 +214,7 @@ export default function App() {
                 lesson={lessons[lessonIndex]}
                 number={lessonIndex + 1}
                 total={lessons.length}
+                completed={Boolean(progress.lessons[route.id])}
                 onFinish={() => {
                   record({ lessonCompleted: route.id });
                   go(lessonIndex + 1 < lessons.length ? { page: "lesson", id: lessons[lessonIndex + 1].id } : { page: "quiz" });

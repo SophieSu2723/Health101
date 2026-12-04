@@ -100,6 +100,7 @@ routes.set("GET /api/bootstrap", (req, res) => {
     student: data.config.student,
     courseTitle: data.config.course_title,
     course: data.course,
+    sampleChats: data.sampleChats,
     planCard: data.planCard,
     missingTokens: data.missingTokens,
     progress: getProgress(STUDENT_ID),
@@ -141,6 +142,11 @@ const server = createServer(async (req, res) => {
     if (handler) return await handler(req, res);
     if (pathname.startsWith("/api/")) return sendJson(res, 404, { error: "Not found" });
     if (req.method !== "GET" && req.method !== "HEAD") return sendJson(res, 405, { error: "Method not allowed" });
+    // "/app/" would break the page's relative links, so it is sent to "/app".
+    if (pathname.length > 1 && pathname.endsWith("/")) {
+      res.writeHead(308, { ...BASE_HEADERS, Location: pathname.replace(/\/+$/, "") || "/" });
+      return res.end();
+    }
     await sendStatic(res, pathname);
   } catch (err) {
     console.error(`${req.method} ${pathname} failed: ${err.message}`);

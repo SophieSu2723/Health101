@@ -5,12 +5,36 @@ import { strings } from "./strings.js";
 export const AppContext = createContext({ mode: "demo", s: strings.en });
 export const useApp = () => useContext(AppContext);
 
+export const mapUrl = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
 // One value copied from data/. The tooltip says exactly which file and field it came from.
 export function Fact({ f, as: Tag = "span", className = "" }) {
   const { mode, s } = useApp();
   if (!f) return null;
   if (f.missing) return <span className="missing">{s.notOnFile}</span>;
   const showCheck = mode === "dev" && !f.verified && !f.definition;
+  // An address opens in Google Maps. The search text is the place's name and address from data/.
+  if (f.map) {
+    return (
+      <a
+        className={["fact", "addr", className].filter(Boolean).join(" ")}
+        href={mapUrl(f.map)}
+        target="_blank"
+        rel="noopener"
+        data-file={f.file}
+        data-path={f.path}
+        title={s.openMap}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {f.value}
+        <span className="addr-arrow" aria-hidden="true">
+          ↗
+        </span>
+        <span className="sr-only"> ({s.openMap})</span>
+        {showCheck && <span className="unverified">{s.unverifiedTag}</span>}
+      </a>
+    );
+  }
   return (
     <Tag className={["fact", f.value.length > 60 ? "long" : "", className].filter(Boolean).join(" ")}data-file={f.file} data-path={f.path} title={`${f.file} : ${f.path}`}>
       {f.value}
@@ -33,7 +57,7 @@ export function Phone({ f }) {
   if (!f) return null;
   const digits = f.value.replace(/[^\d+]/g, "");
   return (
-    <a className="phone" href={`tel:${digits}`}>
+    <a className="phone" href={`tel:${digits}`} onClick={(e) => e.stopPropagation()}>
       <Fact f={f} />
     </a>
   );
@@ -41,7 +65,7 @@ export function Phone({ f }) {
 
 export function MapLink({ address, label }) {
   if (!address) return null;
-  const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.value)}`;
+  const url = mapUrl(address.map ?? address.value);
   return (
     <a className="maplink" href={url} target="_blank" rel="noopener">
       {label} <span aria-hidden="true">↗</span>

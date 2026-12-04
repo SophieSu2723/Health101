@@ -1,0 +1,23 @@
+{
+  "_readme": "Example past conversations shown in the mobile app demo's chat list, so the list is not empty when the app opens. They are fixtures, not a student's real questions: the app does not save chats (new ones live in the page's memory and are gone on reload). The answers are written with the same {{tokens}} as the course, so every figure, place and phone number still comes from data/. Run npm run check:content after any edit. In an answer, a blank line starts a new paragraph, a line starting with '- ' is a bullet, and **text** is bold.",
+  "chats": [
+    {
+      "id": "sample-referral",
+      "when": "Yesterday",
+      "question": "Do I need a referral to see a dermatologist?",
+      "answer": "No. On your plan you can book a specialist directly, without a referral.\n\n- In-network specialist visit: **{{specialist.in_network}}**\n- Out-of-network: **{{specialist.out_of_network}}**\n\nTo find an in-network dermatologist, call the Aetna provider directory line: **{{contacts.aetna_provider_line.phone}}**.\n\nSource: plan summary. To confirm, call Student Health Benefits at {{contacts.student_health_benefits.phone}}."
+    },
+    {
+      "id": "sample-prescription",
+      "when": "Monday",
+      "question": "How much is a generic prescription?",
+      "answer": "A generic prescription on your plan: **{{rx_generic.in_network}}**.\n\nSource: plan summary. To confirm, call Student Health Benefits at {{contacts.student_health_benefits.phone}}."
+    },
+    {
+      "id": "sample-emergency-room",
+      "when": "Last week",
+      "question": "Where is the closest emergency room to campus?",
+      "answer": "If this is an emergency, call **911** first.\n\nCornell Tech lists **{{emergency[nearest].name}}** as the closest major emergency center to campus:\n\n- {{emergency[nearest].address}}\n- {{emergency[nearest].phone}}\n\nEmergency room cost on your plan: **{{emergency_room.in_network}}**. {{emergency_room.notes}}\n\nSource: Cornell Tech's medical resources page and the plan summary."
+    }
+  ]
+}

@@ -1,22 +1,49 @@
 {
-  "_readme": "Structured plan facts for the Health101 demo. Collected Dec 1, 2026 from public Cornell pages. Figures were read from the 2026-27 Summary of Benefits and Coverage through an automated page summary, not by a person reading the PDF, so every entry is verified:false until someone checks it against the PDF in sources[sbc_2026_27_ithaca]. Do not add facts to this file from memory.",
+  "_readme": "Structured plan facts for the Health101 demo. Rebuilt Dec 3, 2026 from Cornell's own 2026-27 documents (see sources). What verified means here: verified:true = the value was read from the authoritative 2026-27 document AND matches at least one other official Cornell document (listed in confirmed_by), or is stated identically on several official pages. verified:false = found in one place only, or the sources leave a doubt (the note says why). All reading was done by Claude through page fetches, not by a person with the PDF open, so a human spot-check of the top figures is still worth doing before anything leaves the demo. Do not add facts to this file from memory.",
+  "last_checked": "2026-12-03",
   "school": "Cornell University",
   "campus": "Cornell Tech (Roosevelt Island, New York City)",
+  "campus_address": { "value": "2 West Loop Road, New York, NY 10044", "source": "cornell_tech_contact_page", "verified": true },
   "plan_name": "Cornell University Student Health Plan (SHP)",
   "plan_type": "PPO",
+  "plan_level": { "value": "Platinum level, actuarial value 91.88%", "source": "certificate_2026_27", "verified": false, "note": "Read once from the Schedule of Benefits." },
   "plan_year": "2026-27",
-  "coverage_period": { "start": "2026-07-01", "end": "2027-06-30", "source": "sbc_2026_27_weill_copy", "verified": false },
-  "administrator": { "value": "Aetna Student Health", "note": "Gallagher Student Health & Special Risk supports enrollment and waivers. Overseen by Cornell's Student Health Benefits Office.", "source": "weill_health_insurance_page", "verified": false },
-  "network_name": { "value": "Aetna Student Health network", "source": "certificate_2026_27", "verified": false },
-  "referral_required_for_specialists": { "value": false, "source": "sbc_2026_27_weill_copy", "verified": false },
+  "coverage_period": { "start": "2026-07-01", "end": "2027-06-30", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "cornell_tech_health_insurance_page"], "verified": true },
+  "plan_sponsor": { "value": "Cornell University (certificate approved by the New York Department of Financial Services on 04/15/2026)", "source": "certificate_2026_27", "verified": false, "note": "Approval date read once." },
+  "administrator": { "value": "Aetna Student Health", "note": "Aetna Student Health administers medical claims. OptumRx administers pharmacy claims. Gallagher Student Health runs the enrollment and waiver website. Cornell's Student Health Benefits Office oversees the plan.", "source": "certificate_2026_27", "confirmed_by": ["cornell_tech_health_insurance_page", "prescription_coverage_page"], "verified": true },
+  "pharmacy_administrator": { "value": "OptumRx", "source": "certificate_2026_27", "confirmed_by": ["prescription_coverage_page", "id_cards_page"], "verified": true },
+  "network_name": { "value": "Aetna Student Health network (medical); OptumRx network (pharmacy)", "source": "certificate_2026_27", "verified": true, "confirmed_by": ["sbc_2026_27_ithaca"] },
+  "service_area": { "value": "All 62 counties of New York State. Emergency care and urgent care are covered in or out of the service area, and Aetna network providers are available across the US.", "source": "certificate_2026_27", "verified": false, "note": "Read once." },
+  "referral_required_for_specialists": { "value": false, "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy"], "verified": true },
 
   "premium": {
-    "note": "From the team's earlier research notes, which cite a secondary source. Not checked against Cornell's own rates page. Do not show in the UI until verified.",
-    "new_fall_student_first_year_usd": 3751,
+    "note": "Student premiums are billed by term through the Bursar, not monthly. Now confirmed on Cornell's own 2026-27 costs page. The Q&A code currently strips this block from the prompt because it used to be unverified.",
     "full_year_usd": 4092,
-    "international_students_can_waive": "No, except US-employer or embassy plans (team notes)",
-    "source": "team_notes_vca",
-    "verified": false
+    "new_fall_student_first_year_usd": 3751,
+    "new_fall_student": { "coverage": "8/1/2026 to 6/30/2027 (11 months)", "fall_bill_usd": 1705, "spring_bill_usd": 2046, "total_usd": 3751 },
+    "returning_student": { "coverage": "7/1/2026 to 6/30/2027 (12 months)", "fall_bill_usd": 2046, "spring_bill_usd": 2046, "total_usd": 4092 },
+    "spring_2027_new_student": { "coverage": "1/1/2027 to 6/30/2027 (6 months)", "spring_bill_usd": 2046, "note": "The page prints the start date as 1/1/2026, which looks like a typo for 1/1/2027." },
+    "average_per_month_usd": 341,
+    "dependents": { "spouse_or_partner_12_months_usd": 4092, "spouse_or_partner_11_months_usd": 3751, "one_child_12_months_usd": 4092, "two_or_more_children_12_months_usd": 8184, "note": "Dependent coverage is paid by card or bank transfer, not through the Bursar." },
+    "continuation_after_coverage_ends": { "length": "3 months", "cost_usd": 1023, "note": "Paid in one payment by card or bank transfer. The price for coverage ending June 30, 2027 is listed as to be announced." },
+    "international_students_can_waive": "Generally no. Exception: students covered by a US-based employer plan or an embassy health plan may ask, by emailing studentbenefits@cornell.edu no later than July 31 for the coming academic year.",
+    "source": "shp_costs_dates_2026_27",
+    "confirmed_by": ["waiver_eligibility_page"],
+    "verified": true
+  },
+
+  "enrollment": {
+    "automatic": "Students who must have insurance are enrolled in the SHP automatically and charged for it unless they have an approved waiver. Automatic enrollment happens in July for the coming academic year, and in December for students starting in spring.",
+    "international_students": "International students must confirm their SHP enrollment every year and are generally not eligible to waive.",
+    "where_to_confirm": "Gallagher Student Health, https://go.gallagherstudent.com/en/Universities/5084/Home",
+    "new_fall_student_waiver_deadline": "7/31/2026",
+    "spring_new_student_waiver_deadline": "1/21/2027",
+    "when_coverage_ends": "If a student stops being eligible, coverage ends at the end of that month, with at least 30 days written notice. Coverage does not end automatically during a leave of absence: the student has to request termination.",
+    "continuation": "After student status ends, coverage can be continued for a limited time if requested in writing and paid within 60 days. See premium.continuation_after_coverage_ends for the price.",
+    "refunds": "After the waiver deadline the only option is a termination request for a pro-rated refund. Pro-rated refunds apply to approved termination requests received on or before April 30 of the plan year.",
+    "source": "enrollment_page",
+    "confirmed_by": ["waiver_eligibility_page", "shp_deadlines_page", "certificate_2026_27"],
+    "verified": true
   },
 
   "deductible": {
@@ -24,47 +51,158 @@
     "in_network": { "individual_usd": 50, "family_usd": 100 },
     "out_of_network": { "individual_usd": 400, "family_usd": 800 },
     "not_subject_to_deductible": ["Prescription drugs", "In-network preventive care"],
-    "source": "sbc_2026_27_weill_copy",
-    "verified": false
+    "other_deductibles": "None",
+    "source": "sbc_2026_27_ithaca",
+    "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"],
+    "verified": true
   },
   "out_of_pocket_limit": {
     "definition": "The most you pay in a plan year for covered services. After that the plan pays 100%.",
     "in_network": { "individual_usd": 4000, "family_usd": 8000 },
     "out_of_network": { "individual_usd": 4000, "family_usd": 8000 },
-    "source": "sbc_2026_27_weill_copy",
-    "verified": false
+    "not_counted": "Premiums, balance-billing charges, services the plan does not cover, and penalties for not getting preauthorization.",
+    "source": "sbc_2026_27_ithaca",
+    "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"],
+    "verified": true
   },
 
   "cost_sharing": [
-    { "id": "primary_care", "service": "Primary care visit (illness or injury)", "in_network": "$25 copay per visit", "out_of_network": "30% coinsurance", "notes": "Tests and procedures cost more.", "source": "sbc_2026_27_weill_copy", "also_stated_on": ["shp_highlights_page"], "verified": false },
-    { "id": "specialist", "service": "Specialist visit", "in_network": "$25 copay per visit", "out_of_network": "30% coinsurance", "notes": "No referral required.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "preventive", "service": "Preventive care, screening, immunization", "in_network": "No charge", "out_of_network": "30% coinsurance", "notes": "Ask the provider whether a service counts as preventive.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "urgent_care", "service": "Urgent care visit", "in_network": "$50 copay per visit", "out_of_network": "$50 copay per visit, deductible does not apply", "notes": "Tests and procedures cost more. Plan summary lists no coverage for non-emergency use.", "source": "sbc_2026_27_weill_copy", "also_stated_on": ["shp_highlights_page", "cornell_tech_medical_resources"], "verified": false },
-    { "id": "emergency_room", "service": "Emergency room care", "in_network": "$100 copay per visit", "out_of_network": "$100 copay per visit, deductible does not apply", "notes": "Copay waived if you are admitted to the hospital. Plan summary lists no coverage for non-emergency use.", "source": "sbc_2026_27_weill_copy", "also_stated_on": ["shp_highlights_page"], "verified": false },
-    { "id": "ambulance", "service": "Emergency medical transportation (ambulance)", "in_network": "No charge", "out_of_network": "No charge", "notes": "Medically necessary emergency transport only. Non-emergency transport is not covered unless pre-authorized.", "source": "sbc_2026_27_weill_copy", "also_stated_on": ["shp_highlights_page"], "verified": false },
-    { "id": "diagnostic_test", "service": "Diagnostic test (x-ray, blood work)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "imaging", "service": "Imaging (CT, PET, MRI)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "rx_generic", "service": "Prescription, generic", "in_network": "$12 copay (retail), deductible does not apply", "out_of_network": "30% coinsurance after deductible", "notes": "Formulary rules may require precertification or step therapy.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "rx_preferred_brand", "service": "Prescription, preferred brand", "in_network": "$40 copay (retail), deductible does not apply", "out_of_network": "30% coinsurance after deductible", "notes": "", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "rx_non_preferred_brand", "service": "Prescription, non-preferred brand", "in_network": "$60 copay (retail), deductible does not apply", "out_of_network": "30% coinsurance after deductible", "notes": "", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "rx_specialty", "service": "Prescription, specialty", "in_network": "$60 copay (retail), deductible does not apply", "out_of_network": "30% coinsurance after deductible", "notes": "", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "mental_health_outpatient", "service": "Mental health or substance use, outpatient", "in_network": "$10 copay per office visit; $25 copay at an OMH-licensed facility; 10% coinsurance for other outpatient services", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_weill_copy", "also_stated_on": ["shp_highlights_page"], "verified": false },
-    { "id": "mental_health_inpatient", "service": "Mental health or substance use, inpatient", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "Preauthorization required except for emergency admissions.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "hospital_stay", "service": "Hospital stay (facility and physician)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "Preauthorization required except for emergency admissions.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "outpatient_surgery", "service": "Outpatient surgery (facility and surgeon)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "rehab", "service": "Rehabilitation (physical, occupational, speech therapy)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "60 visits per condition per plan year, all therapies combined.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "pregnancy_office", "service": "Pregnancy office visits", "in_network": "No charge", "out_of_network": "30% coinsurance", "notes": "Delivery services are 10% coinsurance in-network.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "adult_dental", "service": "Adult dental care", "in_network": "Not covered", "out_of_network": "Not covered", "notes": "Cornell offers separate optional dental and vision plans. Details from the Student Health Benefits Office.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "adult_vision", "service": "Routine adult eye care", "in_network": "Not covered", "out_of_network": "Not covered", "notes": "Cornell offers separate optional dental and vision plans.", "source": "sbc_2026_27_weill_copy", "verified": false }
+    { "id": "primary_care", "service": "Primary care visit (illness or injury)", "in_network": "$25 copay per visit", "out_of_network": "30% coinsurance", "notes": "Tests and procedures cost more.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27", "shp_highlights_page"], "verified": true },
+    { "id": "specialist", "service": "Specialist visit", "in_network": "$25 copay per visit", "out_of_network": "30% coinsurance", "notes": "No referral required.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "preventive", "service": "Preventive care, screening, immunization", "in_network": "No charge", "out_of_network": "30% coinsurance", "notes": "Includes one adult physical per plan year and required immunizations. Ask the provider whether a service counts as preventive, because non-preventive services at the same visit can be charged.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "urgent_care", "service": "Urgent care visit", "in_network": "$50 copay per visit", "out_of_network": "$50 copay per visit, deductible does not apply", "notes": "Tests and procedures cost more. Covered in or out of New York State. For an out-of-network urgent care center, the plan asks for preauthorization.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27", "shp_highlights_page", "cornell_tech_medical_resources"], "verified": true },
+    { "id": "emergency_room", "service": "Emergency room care", "in_network": "$100 copay per visit", "out_of_network": "$100 copay per visit, deductible does not apply", "notes": "Copay waived if you are admitted to the hospital. The emergency room is covered for emergencies only: the plan does not cover routine or follow-up care there.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27", "shp_highlights_page"], "verified": true },
+    { "id": "ambulance", "service": "Emergency medical transportation (ambulance)", "in_network": "No charge", "out_of_network": "No charge", "notes": "Medically necessary emergency transport only. Non-emergency transport is not covered unless pre-authorized.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27", "shp_highlights_page"], "verified": true },
+    { "id": "diagnostic_test", "service": "Diagnostic test (x-ray, blood work)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "imaging", "service": "Imaging (CT, PET, MRI)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "rx_generic", "service": "Prescription, generic", "in_network": "$12 copay (30-day supply), deductible does not apply", "out_of_network": "30% coinsurance after deductible", "notes": "A 90-day supply costs three copays ($36). Some drugs need prior approval or have quantity limits.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27", "prescription_coverage_page"], "verified": true },
+    { "id": "rx_preferred_brand", "service": "Prescription, preferred brand", "in_network": "$40 copay (30-day supply), deductible does not apply", "out_of_network": "30% coinsurance after deductible", "notes": "A 90-day supply costs three copays ($120).", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "rx_non_preferred_brand", "service": "Prescription, non-preferred brand", "in_network": "$60 copay (30-day supply), deductible does not apply", "out_of_network": "30% coinsurance after deductible", "notes": "A 90-day supply costs three copays ($180).", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "rx_specialty", "service": "Prescription, specialty", "in_network": "$60 copay (30-day supply), deductible does not apply", "out_of_network": "30% coinsurance after deductible", "notes": "", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy"], "verified": true },
+    { "id": "mental_health_outpatient", "service": "Mental health or substance use, outpatient", "in_network": "$10 copay per office visit; $25 copay at an OMH-licensed facility; 10% coinsurance for other outpatient services", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27", "shp_highlights_page"], "verified": true },
+    { "id": "mental_health_inpatient", "service": "Mental health or substance use, inpatient", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "Preauthorization required except for emergency admissions.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "hospital_stay", "service": "Hospital stay (facility and physician)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "Preauthorization required except for emergency admissions.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "outpatient_surgery", "service": "Outpatient surgery (facility and surgeon)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "rehab", "service": "Rehabilitation (physical, occupational, speech therapy)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "60 visits per condition per plan year, all therapies combined.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "pregnancy_office", "service": "Pregnancy office visits", "in_network": "No charge", "out_of_network": "30% coinsurance", "notes": "Delivery services are 10% coinsurance in-network.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "certificate_2026_27"], "verified": true },
+    { "id": "adult_dental", "service": "Adult dental care", "in_network": "Not covered", "out_of_network": "Not covered", "notes": "Cornell offers a separate optional dental plan through MetLife. See optional_plans, or ask the Student Health Benefits Office.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "dental_plan_page"], "verified": true },
+    { "id": "adult_vision", "service": "Routine adult eye care", "in_network": "Not covered", "out_of_network": "Not covered", "notes": "Cornell offers a separate optional vision plan through MetLife. See optional_plans.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy", "vision_plan_page"], "verified": true },
+    { "id": "telehealth", "service": "Telehealth visit (Teladoc)", "in_network": "$25 copay for a general medical visit; $10 copay for a mental health visit", "out_of_network": "30% coinsurance", "notes": "Teladoc costs the same as an in-person visit with an Aetna network provider.", "source": "teladoc_shp_page", "confirmed_by": ["cornell_health_teladoc_flyer", "certificate_2026_27"], "verified": true },
+    { "id": "retail_clinic", "service": "Retail health clinic, lab work, allergy testing", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "", "source": "certificate_2026_27", "verified": false },
+    { "id": "chiropractic", "service": "Chiropractic care", "in_network": "$25 copay per visit", "out_of_network": "30% coinsurance", "notes": "", "source": "certificate_2026_27", "verified": false },
+    { "id": "acupuncture", "service": "Acupuncture", "in_network": "30% coinsurance", "out_of_network": "30% coinsurance", "notes": "12 visits per condition. The coinsurance was read once from the certificate; the visit limit also appears in the plan summary.", "source": "certificate_2026_27", "verified": false },
+    { "id": "home_health", "service": "Home health care", "in_network": "$25 copay per visit", "out_of_network": "30% coinsurance", "notes": "40 visits per plan year.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["certificate_2026_27"], "verified": true },
+    { "id": "durable_medical_equipment", "service": "Durable medical equipment (crutches, braces)", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "", "source": "sbc_2026_27_ithaca", "confirmed_by": ["certificate_2026_27"], "verified": true },
+    { "id": "hearing_aids", "service": "Hearing aids", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "One purchase every three years.", "source": "certificate_2026_27", "confirmed_by": ["sbc_2026_27_ithaca"], "verified": true },
+    { "id": "skilled_nursing", "service": "Skilled nursing care", "in_network": "10% coinsurance", "out_of_network": "30% coinsurance", "notes": "200 days per plan year. Preauthorization required.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["certificate_2026_27"], "verified": true },
+    { "id": "hospice", "service": "Hospice", "in_network": "No charge", "out_of_network": "30% coinsurance", "notes": "210 days per plan year.", "source": "sbc_2026_27_ithaca", "confirmed_by": ["certificate_2026_27"], "verified": true }
   ],
+
+  "not_covered": {
+    "list": ["Cosmetic surgery", "Adult dental care", "Long-term care", "Private-duty nursing", "Routine adult eye care", "Routine foot care", "Weight loss programs (except required preventive services)"],
+    "source": "sbc_2026_27_ithaca",
+    "verified": false,
+    "note": "List read once from the plan summary."
+  },
+  "other_covered_services": {
+    "list": ["Acupuncture (12 visits per condition)", "Medically necessary bariatric surgery", "Chiropractic care", "Hearing aids (once every 3 years)", "Infertility treatment (limited)", "Non-emergency care outside the US when travelling"],
+    "source": "sbc_2026_27_ithaca",
+    "verified": false,
+    "note": "List read once from the plan summary."
+  },
+
+  "emergency_rules": {
+    "what_counts": "In the emergency department the plan covers only emergency services for an emergency condition, which the certificate defines as a medical or behavioral condition with acute symptoms of sufficient severity. If you are unsure where to go, the certificate advises calling the number on your ID card first.",
+    "out_of_network_emergency": "Emergency services are covered whether or not the hospital is in the network. You pay your in-network cost and are held harmless for charges above it.",
+    "not_covered_in_er": "Follow-up care and routine care in a hospital emergency department are not covered.",
+    "worldwide": "Emergency services and emergency ambulance are covered worldwide.",
+    "source": "certificate_2026_27",
+    "verified": false,
+    "note": "Read once from Section VIII of the certificate. Consistent with the plan summary's limitation wording."
+  },
 
   "telehealth": {
     "provider": "Teladoc Health",
-    "what": "General medical visits on demand, 24/7, for students on the SHP. Virtual counseling is also listed.",
-    "cost_to_student": null,
-    "cost_note": "Not found in the sources collected. Treat as unknown.",
-    "source": "cornell_health_teladoc_flyer",
-    "verified": false
+    "what": "General medical visits for common, non-urgent conditions with a board-certified doctor, 24 hours a day, by phone, video or app. Online therapy 7 days a week, with psychiatry support for some medications. Dermatology by photo upload.",
+    "cost_to_student": "$25 for a general medical visit and $10 for a mental health visit, the same as in-person visits with an Aetna network provider",
+    "cost_note": "The Teladoc page for SHP members says visits cost the same as in-network primary and mental health care. The Cornell Health flyer gives the $25 and $10 figures, and the certificate lists telemedicine at a $25 copay.",
+    "where": "Anywhere in the US. Not available to members outside the US.",
+    "how_to_register": "Create an account on the Teladoc website or app, or by phone, using the Aetna member ID number on your insurance card. Then fill in your medical history and request a visit.",
+    "register_url": "https://member.teladoc.com/registrations/get_started",
+    "phone": "1-800-835-2362",
+    "limits": "General medical visits are for common, non-urgent problems and are not meant to replace a regular doctor. Counseling can be ongoing.",
+    "source": "teladoc_shp_page",
+    "confirmed_by": ["cornell_health_teladoc_flyer", "certificate_2026_27"],
+    "verified": true
+  },
+
+  "prescriptions": {
+    "how": "Show your OptumRx pharmacy card at a pharmacy in the OptumRx network. The pharmacy card is separate from the Aetna medical card.",
+    "find_a_pharmacy": "https://www.optumrx.com/member-resources/finding-a-pharmacy.html",
+    "network_chains": null,
+    "network_chains_note": "Cornell's page does not name pharmacy chains. Use the OptumRx pharmacy finder.",
+    "copays": "Generic $12, preferred brand $40, non-preferred brand or specialty $60, for a 30-day supply. A 90-day supply costs three copays.",
+    "no_cost_drugs": "Contraception and PrEP can be free with a copay waiver request form. A list of preventive medications is on the prescription coverage page.",
+    "epinephrine_cap": "Cost sharing for epinephrine devices is capped at $100 per plan year.",
+    "paid_out_of_pocket": "Send the OptumRx claim reimbursement form with the original receipt to OptumRx.",
+    "customer_service": "1-866-868-1677",
+    "source": "prescription_coverage_page",
+    "confirmed_by": ["certificate_2026_27", "sbc_2026_27_ithaca"],
+    "verified": true,
+    "note": "The epinephrine cap was read once from the certificate."
+  },
+
+  "id_cards": {
+    "summary": "Cards are not mailed. You have to get them yourself, and you should carry both.",
+    "medical_card": "Aetna card for doctors and hospitals. On the Aetna Student Health site, choose Cornell University, then enter your 7-digit student ID number and date of birth. Or use the Aetna Health app.",
+    "medical_card_url": "https://www.aetnastudenthealth.com/en/school/867890/members/print-id-card.html",
+    "pharmacy_card": "OptumRx card for prescriptions. Get the Aetna card first, because you need the member ID on it. Create a HealthSafe ID, then download the card from the OptumRx website or app.",
+    "pharmacy_card_url": "https://www.healthsafe-id.com/rt/register/orx/en",
+    "source": "id_cards_page",
+    "confirmed_by": ["cornell_tech_health_insurance_page"],
+    "verified": true
+  },
+
+  "claims": {
+    "in_network": "The provider sends the claim to Aetna. You get an Explanation of Benefits (EOB) by mail or online. The EOB is not a bill.",
+    "out_of_network_or_abroad": "You pay, then submit the claim yourself on the Aetna member site with an itemized bill and receipt. Aetna reimburses covered charges, minus your copay, by mailed check.",
+    "source": "use_your_shp_page",
+    "confirmed_by": ["shp_abroad_page"],
+    "verified": true
+  },
+
+  "outside_the_us": {
+    "summary": "The SHP covers routine, urgent and emergency care abroad. You pay the provider in full, then claim reimbursement from Aetna. Your share is the in-network rate. No prior authorization is needed for care outside the US.",
+    "what_to_keep": "An itemized bill and receipt showing the date, the diagnosis or reason for treatment, and the amount.",
+    "aetna_claims_from_abroad_phone": "617-218-8400 (collect calls accepted)",
+    "medical_evacuation": "Emergency medical evacuation and repatriation are covered, with a $25,000 maximum for evacuation, and must be coordinated by the plan.",
+    "personal_travel_tip": "For personal travel Cornell recommends a separate travel assistance plan.",
+    "source": "shp_abroad_page",
+    "confirmed_by": ["certificate_2026_27", "sbc_2026_27_ithaca"],
+    "verified": false,
+    "note": "The evacuation maximum was read once from the certificate. The reimbursement rule is confirmed by both the abroad page and the certificate."
+  },
+
+  "extras": {
+    "gym_reimbursement": { "value": "Up to $200 per six-month period for a gym membership, if you can document at least 50 visits within six months inside one plan year, with proof of payment. Filed as a medical claim on the Aetna member site.", "source": "certificate_2026_27", "confirmed_by": ["gym_reimbursement_page"], "verified": false, "note": "The 50-visit rule is on Cornell's gym page. The $200 amount was read once from the certificate." }
+  },
+
+  "optional_plans": {
+    "note": "Separate from the SHP. Students are not enrolled automatically. Cornell Tech students can enroll whether or not they have the SHP. Paid to Member Benefits, not through the Bursar, plus a $20 processing fee. No refunds after payment.",
+    "dental": { "insurer": "MetLife", "fall_enrollment_window": "6/1/2026 to 8/31/2026", "fall_coverage": "7/1/2026 to 6/30/2027", "spring_enrollment_window": "1/1/2027 to 1/31/2027", "spring_coverage": "1/1/2027 to 6/30/2027", "student_only_12_months_usd": 317.88, "student_only_6_months_usd": 158.94, "student_plus_one_12_months_usd": 654.84, "student_plus_family_12_months_usd": 829.68, "benefit_questions_phone": "800-942-0854", "summary_url": "https://studenthealthbenefits.cornell.edu/sites/default/files/2026-06/Cornell%20Dental%202026-2027%20-%20Updated.pdf", "source": "dental_plan_page", "verified": false, "note": "Single official page. Benefit details (annual maximum, what is covered) were not collected." },
+    "vision": { "insurer": "MetLife", "fall_enrollment_window": "6/1/2026 to 8/31/2026", "fall_coverage": "7/1/2026 to 6/30/2027", "spring_enrollment_window": "1/1/2027 to 1/31/2027", "spring_coverage": "1/1/2027 to 6/30/2027", "student_only_12_months_usd": 55.80, "student_only_6_months_usd": 54.84, "student_plus_family_12_months_usd": 153.96, "benefit_questions_phone": "855-638-3931", "summary_url": "https://studenthealthbenefits.cornell.edu/sites/default/files/2026-06/Cornell%20Vision%202026-2027.pdf", "source": "vision_plan_page", "verified": false, "note": "Single official page, read twice with the same figures. Benefit details were not collected." },
+    "enroll_url": "https://studenthealthbenefits.cornell.edu/dental-and-vision-enrollment",
+    "enrollment_phone": "800-282-8626"
+  },
+
+  "coverage_examples": {
+    "note": "Illustrations printed in the plan summary for one person using in-network care. They are examples, not estimates of a real bill.",
+    "simple_fracture": { "what": "An in-network emergency room visit and follow-up care for a simple fracture", "total_cost_usd": 2800, "you_pay_usd": 320, "breakdown": "Deductible $50, copays $200, coinsurance $70" },
+    "having_a_baby": { "what": "Nine months of in-network prenatal care and a hospital delivery", "total_cost_usd": 12700, "you_pay_usd": 1420, "breakdown": "Deductible $50, copays $10, coinsurance $1,300, not covered $60" },
+    "managing_type_2_diabetes": { "what": "A year of routine in-network care for a well-controlled condition", "total_cost_usd": 5600, "you_pay_usd": 560, "breakdown": "Deductible $50, copays $400, coinsurance $90, not covered $20" },
+    "source": "sbc_2026_27_ithaca",
+    "verified": false,
+    "note_on_check": "Read once from the plan summary."
   },
 
   "glossary": [
@@ -74,25 +212,51 @@
     { "term": "In-network", "plain": "Doctors and clinics that have a contract with your plan. They cost you less." },
     { "term": "Out-of-network", "plain": "Doctors and clinics without a contract with your plan. You pay a bigger share." },
     { "term": "Out-of-pocket limit", "plain": "The most you pay in one plan year for covered care. After that the plan pays everything." },
-    { "term": "Preauthorization", "plain": "Approval the plan requires before some services, such as a planned hospital stay." }
+    { "term": "Preauthorization", "plain": "Approval the plan requires before some services, such as a planned hospital stay." },
+    { "term": "Premium", "plain": "What you pay to have the insurance at all. At Cornell it is billed to your Bursar account by term." },
+    { "term": "Explanation of Benefits (EOB)", "plain": "A statement from the insurer showing what a visit cost and what the plan paid. It is not a bill." },
+    { "term": "Formulary", "plain": "The plan's list of covered prescription drugs and which price tier each one is in." }
   ],
 
   "contacts": [
-    { "id": "student_health_benefits", "name": "Cornell Student Health Benefits Office", "phone": "607-255-6363", "email": "studentbenefits@cornell.edu", "hours": "Phone: business days 9:00 AM to 4:30 PM, closed 1:00 to 2:00 PM. Email: business days 8:30 AM to 5:00 PM.", "use_for": "Plan questions, enrollment, anything Health101 cannot answer", "website": "https://studenthealthbenefits.cornell.edu", "source": "shp_highlights_page", "verified": false },
-    { "id": "aetna_provider_line", "name": "Aetna provider directory line", "phone": "1-877-480-4161", "use_for": "Finding in-network providers. Language assistance listed for Spanish, Tagalog, Chinese and Navajo.", "source": "sbc_2026_27_weill_copy", "verified": false },
-    { "id": "aetna_member_site", "name": "Aetna Student Health member website", "website": "https://www.aetnastudenthealth.com/en/school/867890/index.html", "use_for": "ID card, cost estimates for common procedures, provider search", "source": "shp_highlights_page", "verified": false },
-    { "id": "cornell_tech_student_wellness", "name": "Cornell Tech Student Wellness", "email": "studentwellness@tech.cornell.edu", "use_for": "General help finding care as a Cornell Tech student", "source": "cornell_tech_medical_resources", "verified": false },
-    { "id": "id_card_number", "name": "Member services number on your insurance ID card", "use_for": "Claims, grievances and appeals", "source": "sbc_2026_27_weill_copy", "verified": false }
+    { "id": "student_health_benefits", "name": "Cornell Student Health Benefits Office", "phone": "607-255-6363", "email": "studentbenefits@cornell.edu", "hours": "Phone: business days 9:00 AM to 4:30 PM, closed 1:00 to 2:00 PM. Email: business days 8:30 AM to 5:00 PM.", "zoom_office_hours": "Wednesdays 12:00 to 1:00 PM", "address": "395 Pine Tree Road, Suite 330, East Hill Office Building, Ithaca, NY 14850", "use_for": "Plan questions, enrollment, anything Health101 cannot answer", "website": "https://studenthealthbenefits.cornell.edu", "source": "shp_highlights_page", "confirmed_by": ["enrollment_page", "cornell_tech_medical_resources", "cornell_tech_health_insurance_page"], "verified": true },
+    { "id": "aetna_provider_line", "name": "Aetna provider directory line", "phone": "1-877-480-4161", "use_for": "Finding in-network providers. Language assistance is available on this line.", "website": "https://www.aetna.com/dsepublic/#/contentPage?page=providerSearchLanding&site_id=studenthealth", "source": "sbc_2026_27_ithaca", "confirmed_by": ["sbc_2026_27_weill_copy"], "verified": true },
+    { "id": "aetna_member_site", "name": "Aetna Student Health member website", "website": "https://www.aetnastudenthealth.com/en/school/867890/index.html", "use_for": "ID card, claims, cost estimates for common procedures, provider search", "source": "shp_highlights_page", "confirmed_by": ["id_cards_page"], "verified": true },
+    { "id": "cornell_tech_student_wellness", "name": "Cornell Tech Student Wellness", "email": "studentwellness@tech.cornell.edu", "use_for": "General help finding care as a Cornell Tech student", "source": "cornell_tech_medical_resources", "verified": true, "confirmed_by": ["cornell_tech_medical_resources"], "note": "Read from the same page on Dec 1 and Dec 3." },
+    { "id": "id_card_number", "name": "Member services number on your insurance ID card", "use_for": "Claims, urgent situations at any hour, grievances and appeals. The certificate says this line is available 24/7.", "source": "certificate_2026_27", "verified": false },
+    { "id": "optumrx", "name": "OptumRx customer service", "phone": "1-866-868-1677", "website": "https://www.optumrx.com", "use_for": "Prescription coverage, pharmacy card, finding a network pharmacy", "source": "prescription_coverage_page", "verified": false, "note": "Single official page." },
+    { "id": "teladoc", "name": "Teladoc Health", "phone": "1-800-835-2362", "website": "https://www.teladochealth.com/benefits/aetna", "use_for": "Phone or video visits with a doctor at any hour, and online therapy", "source": "teladoc_shp_page", "verified": false, "note": "Single official page." },
+    { "id": "gallagher", "name": "Gallagher Student Health", "website": "https://go.gallagherstudent.com/en/Universities/5084/Home", "use_for": "Confirming SHP enrollment or submitting a waiver", "source": "enrollment_page", "confirmed_by": ["leave_of_absence_page"], "verified": true },
+    { "id": "aetna_claims_abroad", "name": "Aetna Student Health claims, from outside the US", "phone": "617-218-8400", "use_for": "Claims questions when you are abroad. Collect calls are accepted.", "source": "shp_abroad_page", "verified": false, "note": "Single official page." },
+    { "id": "metlife_dental", "name": "MetLife dental plan (optional)", "phone": "800-942-0854", "use_for": "Dental benefit and coverage questions", "source": "dental_plan_page", "verified": false },
+    { "id": "metlife_vision", "name": "MetLife vision plan (optional)", "phone": "855-638-3931", "use_for": "Vision benefit and coverage questions", "source": "vision_plan_page", "verified": false },
+    { "id": "member_benefits", "name": "Member Benefits (dental and vision enrollment)", "phone": "800-282-8626", "use_for": "Enrolling in the optional dental or vision plan", "source": "dental_plan_page", "confirmed_by": ["vision_plan_page"], "verified": true },
+    { "id": "international_student_support", "name": "Cornell Tech Student & Academic Affairs", "website": "https://studentaffairs.tech.cornell.edu/studentlifecorner/international-students", "use_for": "First point of contact for Cornell Tech students on an F-1 or J-1 visa. Visa and immigration questions go here, not to Health101.", "source": "cornell_tech_international_page", "verified": false, "note": "Single official page." }
   ],
 
   "sources": {
-    "sbc_2026_27_ithaca": { "title": "Cornell SHP Summary of Benefits and Coverage 2026-27 (Student Health Benefits site, updated Aug 27, 2026)", "url": "https://studenthealthbenefits.cornell.edu/sites/default/files/2026-08/SBC%20SHP%2026-27%20U8.27.26.pdf", "note": "The authoritative copy. NOT yet read. Check every figure in this file against it." },
-    "sbc_2026_27_weill_copy": { "title": "SHP Summary of Benefits and Coverage 2026-2027 (copy hosted by Weill Cornell, June 2026)", "url": "https://teach.weill.cornell.edu/sites/default/files/2026-06/SHP%20Summary%20of%20Benefits%20and%20Coverage%202026-2027_0.pdf", "note": "The copy the figures here were extracted from. Older than the Ithaca copy." },
-    "certificate_2026_27": { "title": "Cornell University SHP Certificate of Coverage 2026-2027", "url": "https://studenthealthbenefits.cornell.edu/sites/default/files/2026-04/CU%20SHP%20Certificate%20of%20Coverage%202026-27.pdf" },
-    "shp_highlights_page": { "title": "SHP Highlights & Documents", "url": "https://studenthealthbenefits.cornell.edu/enrollment-coverage/plan-overview-documents", "note": "Its copay list sits under a 2024-25 heading but matches the 2026-27 summary." },
-    "cornell_tech_medical_resources": { "title": "Cornell Tech Student & Academic Affairs: Medical Resources", "url": "https://studentaffairs.tech.cornell.edu/health-wellness/nyc-health-resources/medical-resources/" },
-    "weill_health_insurance_page": { "title": "Weill Cornell Medicine: Health Insurance", "url": "https://teach.weill.cornell.edu/student-services/financial-services/student-insurance/health-insurance" },
+    "sbc_2026_27_ithaca": { "title": "Cornell SHP Summary of Benefits and Coverage 2026-27", "url": "https://studenthealthbenefits.cornell.edu/sites/default/files/2026-08/SBC%20SHP%2026-27%20U8.27.26.pdf", "note": "The authoritative copy on the Student Health Benefits site, updated Aug 27, 2026. Read Dec 3, 2026." },
+    "sbc_2026_27_weill_copy": { "title": "SHP Summary of Benefits and Coverage 2026-2027 (copy hosted by Weill Cornell, June 2026)", "url": "https://teach.weill.cornell.edu/sites/default/files/2026-06/SHP%20Summary%20of%20Benefits%20and%20Coverage%202026-2027_0.pdf", "note": "Earlier copy, read Dec 1. Every figure matched the Aug 27 copy." },
+    "certificate_2026_27": { "title": "Cornell University SHP Certificate of Coverage 2026-27", "url": "https://studenthealthbenefits.cornell.edu/sites/default/files/2026-04/CU%20SHP%20Certificate%20of%20Coverage%202026-27.pdf", "note": "The full legal plan document. Its Schedule of Benefits was read Dec 3 and matches the plan summary. The middle third of the document was not read." },
+    "shp_highlights_page": { "title": "Cornell Student Health Benefits: SHP Highlights & Documents", "url": "https://studenthealthbenefits.cornell.edu/enrollment-coverage/plan-overview-documents" },
+    "shp_costs_dates_2026_27": { "title": "Cornell Student Health Benefits: SHP Costs & Dates 2026-27", "url": "https://studenthealthbenefits.cornell.edu/shp-costs-billing-dates-deadlines/shp-costs-dates-2026-27" },
+    "shp_deadlines_page": { "title": "Cornell Student Health Benefits: SHP Deadlines", "url": "https://studenthealthbenefits.cornell.edu/shp-costs-billing-dates-deadlines/shp-deadlines" },
+    "enrollment_page": { "title": "Cornell Student Health Benefits: How SHP Enrollment Works", "url": "https://studenthealthbenefits.cornell.edu/enrollment-coverage/enrollment" },
+    "waiver_eligibility_page": { "title": "Cornell Student Health Benefits: Eligibility to Waive", "url": "https://studenthealthbenefits.cornell.edu/waive-or-cancel-shp/eligibility-waive" },
+    "leave_of_absence_page": { "title": "Cornell Student Health Benefits: Leave of Absence", "url": "https://studenthealthbenefits.cornell.edu/leave-absence-graduation" },
+    "use_your_shp_page": { "title": "Cornell Student Health Benefits: Use Your SHP Insurance", "url": "https://studenthealthbenefits.cornell.edu/use-your-shp-insurance" },
+    "teladoc_shp_page": { "title": "Cornell Student Health Benefits: Teladoc 24/7 Care", "url": "https://studenthealthbenefits.cornell.edu/use-your-shp-benefits/health-care/teladoc-247-care" },
     "cornell_health_teladoc_flyer": { "title": "Cornell Health: Teladoc Health flyer", "url": "https://health.cornell.edu/sites/health/files/pdf-library/Teladoc.pdf" },
+    "prescription_coverage_page": { "title": "Cornell Student Health Benefits: Prescription Coverage", "url": "https://studenthealthbenefits.cornell.edu/enrollment-coverage/using-your-student-health-plan/prescription-coverage" },
+    "id_cards_page": { "title": "Cornell Student Health Benefits: Get/Print SHP Insurance ID Cards", "url": "https://studenthealthbenefits.cornell.edu/use-your-shp-insurance/getprint-shp-insurance-id-cards" },
+    "gym_reimbursement_page": { "title": "Cornell Student Health Benefits: Gym Reimbursement", "url": "https://studenthealthbenefits.cornell.edu/enrollment-coverage/using-your-student-health-plan/gym-reimbursement" },
+    "shp_abroad_page": { "title": "Cornell Student Health Benefits: Use SHP While Abroad", "url": "https://studenthealthbenefits.cornell.edu/use-your-shp-benefits/other-shp-benefits/use-shp-while-abroad" },
+    "dental_plan_page": { "title": "Cornell Student Health Benefits: Dental Enrollment, Coverage & Costs", "url": "https://studenthealthbenefits.cornell.edu/dental-vision-plans/dental" },
+    "vision_plan_page": { "title": "Cornell Student Health Benefits: Vision Enrollment, Coverage & Costs", "url": "https://studenthealthbenefits.cornell.edu/get-health-insurance/optional-dental-vision-insurance/vision-enrollment-coverage-costs" },
+    "cornell_tech_medical_resources": { "title": "Cornell Tech Student & Academic Affairs: Medical Resources", "url": "https://studentaffairs.tech.cornell.edu/health-wellness/nyc-health-resources/medical-resources/" },
+    "cornell_tech_health_insurance_page": { "title": "Cornell Tech Student & Academic Affairs: Health Insurance", "url": "https://studentaffairs.tech.cornell.edu/health-wellness/health-insurance" },
+    "cornell_tech_international_page": { "title": "Cornell Tech Student & Academic Affairs: International Student Resources", "url": "https://studentaffairs.tech.cornell.edu/studentlifecorner/international-students" },
+    "cornell_tech_contact_page": { "title": "Cornell Tech: Contact", "url": "https://www.tech.cornell.edu/contact/" },
     "team_notes_vca": { "title": "Team research notes, Health101 value creation analysis (Oct 14, 2026)", "url": null }
   }
 }

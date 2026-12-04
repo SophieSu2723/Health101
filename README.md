@@ -1,9 +1,14 @@
 # Health101
 
 A school-specific "Health Insurance 101" for new international students. This branch
-(`jovian/canvas-demo`) holds the live demo app, shown inside a Canvas course: a short online
-course about the student's own health plan (two lessons and a quiz), a plan card to keep, and
-a plan-aware help chat that opens from an "Ask Health101" button once onboarding is done.
+(`jovian/canvas-demo`) holds the live demo app. There are two addresses:
+
+- `/` is shown inside a Canvas course: a short online course about the student's own health
+  plan (three lessons and a quiz), a plan card to keep, and a plan-aware help chat that opens
+  from an "Ask Health101" button once onboarding is done.
+- `/app` is the mobile app demo: chat first, with past chats, the plan card as a second tab,
+  and a signed-in account with a settings sheet.
+
 Sophie's phone prototype is unchanged in `health101-web-demo/`.
 
 The demo runs on one laptop and is driven by one person. It is not a hosted service.
@@ -76,30 +81,51 @@ In the room, on the Mac:
 2. Overview: greets the demo student by name, shows "Your campus is" and "Your plan is", and
    lists what is inside. The left rail shows the course outline, progress and the campus on
    every page.
-3. Lesson 1, "Where to go when you need care": a Saturday night fever story, the four places
-   to get care as flip cards, the emergency cards, a quick check and a recap.
-4. Lesson 2, "What care costs on your plan": copay, deductible and coinsurance with the plan's
-   own figures, in-network next to out-of-network, things to know before booking, a quick
-   check and a recap.
-5. Quiz: six questions about the student's own plan. One of them is a scenario.
-6. After the quiz the "Ask Health101" button appears at the bottom right of every page.
-7. Plan card: costs for common visits, deductible, where to go, who to call.
-8. Ask Health101: the button opens a chat over the page. The three starter buttons ask about a
+3. Lesson 1, "How your plan works" (facts): the plan in four numbers, copay, deductible and
+   coinsurance with a "who pays" bar for each, how costs add up over a plan year, in-network
+   next to out-of-network, cards to turn over, a quick check and a recap.
+4. Lesson 2, "Where to go for care" (facts): the four ways to get care as cards, the emergency
+   cards, the urgent care clinics with addresses that open in Google Maps, a quick check and
+   a recap.
+5. Lesson 3, "Put it into practice" (scenarios): a Saturday night fever, then three questions
+   that apply the facts from lessons 1 and 2.
+6. Quiz: six questions about the student's own plan. One of them is a scenario.
+7. After the quiz the "Ask Health101" button appears at the bottom right of every page.
+8. Plan card: costs for common visits, deductible, where to go, who to call.
+9. Ask Health101: the button opens a chat over the page. The three starter buttons ask about a
    twisted ankle, a fever on Saturday night (in Chinese) and the cost of a Teladoc visit.
    "Back to ..." returns to the exact page the student was on. Opening the chat again starts a
    new conversation.
+10. Mobile app: the quiz result page links to it, or open `/app` directly (the same Tailscale
+    address with `/app` on the end, which also works on a phone signed in to the same
+    Tailscale account).
+
+In a lesson, "Continue" stays off until every card on the screen has been turned over and
+every quick check answered. A lesson that is already finished can be paged through freely.
 
 To jump straight to the chat without doing the quiz, add `#/ask` to the address.
 
 Progress is saved on the laptop in `var/state.json`, so it survives a restart. "Reset demo" on
 the overview page clears it.
 
+### The mobile app demo (`/app`)
+
+- Opens on a new chat. The menu button lists chats: the ones asked in this visit under
+  "Today", and three example conversations under "Earlier".
+- The example conversations come from `content/mobile-sample-chats.json`. They are fixtures,
+  written with the same `{{tokens}}` as the course, not anyone's real questions.
+- Nothing asked in the app is saved. Chats live in the page's memory and are gone on reload.
+  A real app would need a decision on storing chat history, since chats can describe health.
+- "My plan" is the plan card. The avatar opens a settings sheet that shows the signed-in
+  student. The settings rows do nothing.
+- On a wide screen the app is drawn inside a phone frame. On a phone it fills the screen.
+
 ### Sized for the Canvas page iframe
 
 A Canvas page gives the embed a frame 800px tall. Every course page is laid out to fit that
 frame with no scrollbar of its own, so the only scrollbar is the Canvas page's. This was
-measured on all 31 screen states (cards turned, questions answered) at frame widths from 920
-to 1280px. Below about 900px wide a page can run a little long and scrolls inside the frame.
+measured on all 41 screen states (cards turned, questions answered) at frame widths from 900
+to 1280px. Below that a page can run a little long and scrolls inside the frame.
 Only the chat scrolls by design, and only its message list.
 
 ## Rules the app follows
@@ -142,13 +168,13 @@ first line without 911. The grade is a first pass. A person should still read th
 | Path | What it is |
 |---|---|
 | `data/` | Plan facts and care locations. The only source of numbers, places and phones. |
-| `content/` | The course: lessons and quiz, written with `{{tokens}}` instead of numbers. |
+| `content/` | The course (lessons and quiz) and the mobile app's example chats, written with `{{tokens}}` instead of numbers. |
 | `config/demo.json` | The demo student's name and the course title. |
 | `server/index.mjs` | One Node server on `127.0.0.1`: built front end plus a small JSON API. |
 | `server/data.mjs` | Loads the data, fills course tokens, builds the plan card. |
 | `server/qa.mjs` | The Q&A: system prompt, Claude Agent SDK call, streaming, fallback, log. |
 | `server/state.mjs` | Progress for the demo student in `var/state.json`. |
-| `web/src/` | React front end (Vite): `App` (rail and routes), `Welcome`, `Lesson`, `Quiz`, `PlanCard`, `Ask` (the chat). |
+| `web/src/` | React front end (Vite): `App` (rail and routes), `Welcome`, `Lesson`, `Quiz`, `PlanCard`, `Ask` (the help chat), `Chat` (the conversation both chats share), `Mobile` (the `/app` demo). |
 | `scripts/` | `demo.mjs` (start), `check-content.mjs`, `golden.mjs`. |
 | `spikes/` | The two M0 spikes, kept for reference. |
 
@@ -182,6 +208,11 @@ reply fails too, the chat shows the fallback message with the Student Health Ben
 `HEALTH101_FORCE_RETRY=1` forces that second attempt, to test it.
 
 ## Not built
+
+Maps are not built yet: an in-app map of the places in `data/` (in lessons, the plan card and
+chat answers), travel times for urgent care and emergency rooms, and how soon each kind of
+care can see you. Addresses already open in Google Maps. The plan for these is waiting on
+Jovian's go-ahead.
 
 The optional items in `docs/BRIEF.md` are not built: the staff view, the language switch (the
 overview says other languages are coming, and the Q&A already answers in the language of the

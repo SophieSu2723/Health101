@@ -1,127 +1,85 @@
 {
-  "_readme": "The onboarding course shown in the demo: two lessons and a quiz. Restructured on Dec 3, 2026 from the planning session's draft module (10 flip cards, one comparison, 3 quiz questions) into lessons, the way an online course is organised. Wording is a draft, not the team's content. Every number, place and phone number is written as a token like {{urgent_care.in_network}} so the UI reads it from data/ instead of hard-coding it. Run npm run check:content after any edit. English only; translations need a native reader.",
+  "_readme": "The onboarding course shown in the demo: three lessons and a quiz. Order set on Dec 3, 2026 at Jovian's direction: plan facts first (lesson 1), places first (lesson 2), and only then scenarios that apply them (lesson 3). Wording is a draft, not the team's content. Every number, place and phone number is written as a token like {{urgent_care.in_network}} so the UI reads it from data/ instead of hard-coding it. Run npm run check:content after any edit. English only; translations need a native reader.",
   "id": "course-cornell-tech-shp-2026-27",
   "title": "Your health plan in 10 minutes",
   "estimated_minutes": 10,
   "lessons": [
     {
-      "id": "where-to-go",
-      "title": "Where to go when you need care",
-      "summary": "The four places you can get care near campus, and when to use each.",
+      "id": "how-it-works",
+      "title": "How your plan works",
+      "summary": "Copays, your deductible, and what you pay in and out of network.",
       "estimated_minutes": 4,
       "screens": [
         {
-          "type": "story",
-          "kicker": "The situation",
-          "heading": "It is Saturday night and you have a fever",
-          "text": "You moved to New York three weeks ago. It is 11 PM on Saturday. You feel hot, your throat hurts, and you are not sure how the health system works here. You have the Cornell Student Health Plan. What are your options?",
-          "points_title": "In this lesson",
-          "points": [
-            "The four places a Cornell Tech student can get care",
-            "What each one costs on your plan",
-            "Which number to call at any hour"
+          "type": "facts",
+          "kicker": "Start here",
+          "heading": "You are covered by the {{plan.name}}",
+          "text": "In the United States you usually pay part of the cost each time you get care. How much depends on your plan. This lesson explains how yours works, with the numbers from your own plan for {{plan.year}}.",
+          "stats": [
+            { "label": "A doctor visit", "value": "{{primary_care.in_network}}" },
+            { "label": "Your yearly deductible", "value": "{{deductible.in_network}}" },
+            { "label": "The most you pay in a year", "value": "{{out_of_pocket_limit.in_network}}" },
+            { "label": "An emergency ambulance", "value": "{{ambulance.in_network}}" }
           ],
-          "aside": "Cornell Health's clinic is in Ithaca. At Cornell Tech you use the New York City providers in this lesson."
+          "stats_note": "In-network amounts for one person.",
+          "aside": "Your plan is administered by {{plan.administrator}}. Their name is on your insurance card and on your bills."
         },
-        {
-          "type": "cards",
-          "columns": 2,
-          "heading": "You have four options tonight",
-          "text": "Select each card to see what it costs on your plan and where to go.",
-          "cards": [
-            {
-              "front": "Talk to someone now",
-              "sub": "A phone or video visit. Good for deciding what to do next.",
-              "back": "Cornell Health has a phone line that is open 24 hours: {{anytime.cornell_health_247.phone}}. A health care provider can help you decide what to do next. Your plan also includes Teladoc video visits at any hour."
-            },
-            {
-              "front": "Urgent care",
-              "sub": "A walk-in clinic. Good for things that need attention soon but are not life-threatening.",
-              "back": "Cost on your plan: {{urgent_care.in_network}}. Tests cost extra. One that accepts your plan: {{urgent_care[0].name}}, {{urgent_care[0].address}}, {{urgent_care[0].phone}}. Call first to check that it is open."
-            },
-            {
-              "front": "Primary care",
-              "sub": "A regular doctor visit. Good for things that can wait a day or two.",
-              "back": "Cost on your plan: {{primary_care.in_network}}. Weill Cornell Medicine has several offices. Call {{primary_care[0].phone}} and say you are a Cornell Tech student."
-            },
-            {
-              "front": "Emergency room",
-              "sub": "For life-threatening emergencies.",
-              "back": "Call 911. Cost on your plan: {{emergency_room.in_network}}. The next screen covers emergencies."
-            }
-          ],
-          "footnote": "Health101 does not tell you which option you need. If you think it may be an emergency, call 911."
-        },
-        {
-          "type": "cards",
-          "columns": 3,
-          "heading": "If it is an emergency, call 911 first",
-          "text": "Trouble breathing, chest pain, heavy bleeding or a serious injury are emergencies. This is how your plan works when that happens.",
-          "cards": [
-            {
-              "front": "How much is an ambulance?",
-              "back": "{{ambulance.in_network}} when it is a medically necessary emergency. Do not avoid calling 911 because of cost."
-            },
-            {
-              "front": "What does the emergency room cost?",
-              "back": "{{emergency_room.in_network}}. {{emergency_room.notes}}"
-            },
-            {
-              "front": "Which emergency room is closest to campus?",
-              "back": "Cornell Tech lists {{emergency[nearest].name}} as the closest major emergency center: {{emergency[nearest].address}}, {{emergency[nearest].phone}}."
-            }
-          ]
-        },
-        {
-          "type": "check",
-          "heading": "Quick check",
-          "question": "Your roommate has trouble breathing. What do you do first?",
-          "options": ["Look up the nearest urgent care", "Call 911", "Email the Student Health Benefits Office"],
-          "correct_index": 1,
-          "feedback": "Call 911. Emergency ambulance on your plan: {{ambulance.in_network}}."
-        },
-        {
-          "type": "recap",
-          "heading": "What to remember",
-          "points": [
-            "Not sure what to do? The Cornell Health 24/7 line is {{anytime.cornell_health_247.phone}}.",
-            "Needs attention soon, but not life-threatening: urgent care, {{urgent_care.in_network}}.",
-            "Can wait a day or two: primary care, {{primary_care.in_network}}.",
-            "An emergency: call 911. Ambulance: {{ambulance.in_network}}. Emergency room: {{emergency_room.in_network}}."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "what-it-costs",
-      "title": "What care costs on your plan",
-      "summary": "Your copays, your deductible, and how to keep costs low.",
-      "estimated_minutes": 4,
-      "screens": [
         {
           "type": "terms",
           "heading": "Three words you will see on every bill",
-          "text": "Each one comes with a number from your own plan.",
+          "text": "Each one comes with a number from your own plan. In the bars, blue is what you pay and green is what the plan pays.",
           "items": [
             {
               "term": "Copay",
+              "visual": "copay",
+              "visual_caption": "The same amount each visit, whatever the bill is.",
               "definition": "{{glossary.copay}}",
               "on_plan_label": "A doctor visit on your plan",
               "on_plan": "{{primary_care.in_network}}"
             },
             {
               "term": "Deductible",
+              "visual": "deductible",
+              "visual_caption": "You pay first. After that the plan starts sharing.",
               "definition": "{{glossary.deductible}}",
               "on_plan_label": "Your deductible, in-network",
               "on_plan": "{{deductible.in_network}}"
             },
             {
               "term": "Coinsurance",
+              "visual": "coinsurance",
+              "visual_caption": "You and the plan split the bill by percentage.",
               "definition": "{{glossary.coinsurance}}",
               "on_plan_label": "An x-ray or blood work on your plan",
               "on_plan": "{{diagnostic_test.in_network}}"
             }
           ]
+        },
+        {
+          "type": "stages",
+          "heading": "How your costs add up over a plan year",
+          "text": "Blue is what you pay. Green is what the plan pays.",
+          "stages": [
+            {
+              "visual": "you",
+              "label": "At the start of the plan year",
+              "marker": "Until you have paid {{deductible.in_network}}",
+              "text": "{{deductible.definition}}"
+            },
+            {
+              "visual": "share",
+              "label": "After your deductible",
+              "marker": "Each time you get care",
+              "text": "You pay only your share: a copay such as {{urgent_care.in_network}}, or coinsurance such as {{diagnostic_test.in_network}}."
+            },
+            {
+              "visual": "plan",
+              "label": "If you reach your limit",
+              "marker": "After you have paid {{out_of_pocket_limit.in_network}}",
+              "text": "{{out_of_pocket_limit.definition}}"
+            }
+          ],
+          "footnote": "The deductible does not apply to everything. A generic prescription, for example: {{rx_generic.in_network}}."
         },
         {
           "type": "table",
@@ -140,7 +98,7 @@
           "type": "cards",
           "columns": 2,
           "heading": "Good to know before you book",
-          "text": "Select each card to see the answer for your plan.",
+          "text": "Turn over each card to see the answer for your plan.",
           "cards": [
             {
               "front": "Do I need a referral to see a specialist?",
@@ -184,6 +142,161 @@
           ]
         }
       ]
+    },
+    {
+      "id": "where-to-go",
+      "title": "Where to go for care",
+      "summary": "The four ways to get care at Cornell Tech, what each costs, and where they are.",
+      "estimated_minutes": 3,
+      "screens": [
+        {
+          "type": "cards",
+          "columns": 2,
+          "heading": "Four ways to get care",
+          "text": "Cornell Health's clinic is in Ithaca. At Cornell Tech you use these. Turn over each card to see the cost on your plan and where to go.",
+          "cards": [
+            {
+              "front": "Talk to someone now",
+              "sub": "A phone or video visit, from wherever you are.",
+              "back": "Cornell Health has a phone line that is open 24 hours: {{anytime.cornell_health_247.phone}}. A health care provider can help you decide what to do next. Your plan also includes Teladoc video visits at any hour."
+            },
+            {
+              "front": "Urgent care",
+              "sub": "A walk-in clinic for things that need attention soon but are not life-threatening.",
+              "back": "Cost on your plan: {{urgent_care.in_network}}. Tests cost extra. One that accepts your plan: {{urgent_care[0].name}}, {{urgent_care[0].address}}, {{urgent_care[0].phone}}. Call first to check that it is open."
+            },
+            {
+              "front": "Primary care",
+              "sub": "A regular doctor visit that you book ahead.",
+              "back": "Cost on your plan: {{primary_care.in_network}}. Call {{primary_care[0].phone}} and say you are a Cornell Tech student. One office: {{primary_care[0].locations[0].address}}. Travel time listed by Cornell Tech: {{primary_care[0].locations[0].travel}}."
+            },
+            {
+              "front": "Emergency room",
+              "sub": "For life-threatening emergencies.",
+              "back": "Call 911. Cost on your plan: {{emergency_room.in_network}}. The next screen covers emergencies."
+            }
+          ],
+          "footnote": "Health101 does not tell you which option you need. If you think it may be an emergency, call 911."
+        },
+        {
+          "type": "cards",
+          "columns": 3,
+          "heading": "If it is an emergency, call 911 first",
+          "text": "Trouble breathing, chest pain, heavy bleeding or a serious injury are emergencies. This is how your plan works when that happens.",
+          "cards": [
+            {
+              "front": "How much is an ambulance?",
+              "back": "{{ambulance.in_network}} when it is a medically necessary emergency. Do not avoid calling 911 because of cost."
+            },
+            {
+              "front": "What does the emergency room cost?",
+              "back": "{{emergency_room.in_network}}. {{emergency_room.notes}}"
+            },
+            {
+              "front": "Which emergency room is closest to campus?",
+              "back": "Cornell Tech lists {{emergency[nearest].name}} as the closest major emergency center: {{emergency[nearest].address}}, {{emergency[nearest].phone}}."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "variant": "places",
+          "heading": "Urgent care clinics on Cornell Tech's list",
+          "text": "Cornell Tech says these clinics accept the Student Health Plan. Select an address to open it in Google Maps.",
+          "columns": ["Clinic", "Address", "Phone"],
+          "rows": [
+            { "label": "{{urgent_care[0].name}}", "values": ["{{urgent_care[0].address}}", "{{urgent_care[0].phone}}"] },
+            { "label": "{{urgent_care[1].name}}", "values": ["{{urgent_care[1].address}}", "{{urgent_care[1].phone}}"] },
+            { "label": "{{urgent_care[2].name}}", "values": ["{{urgent_care[2].address}}", "{{urgent_care[2].phone}}"] },
+            { "label": "{{urgent_care[3].name}}", "values": ["{{urgent_care[3].address}}", "{{urgent_care[3].phone}}"] }
+          ],
+          "footnote": "A visit at any of them: {{urgent_care.in_network}}. Health101 does not have their opening hours yet, so call first to check that the clinic is open."
+        },
+        {
+          "type": "check",
+          "heading": "Quick check",
+          "question": "Your roommate has trouble breathing. What do you do first?",
+          "options": ["Look up the nearest urgent care", "Call 911", "Email the Student Health Benefits Office"],
+          "correct_index": 1,
+          "feedback": "Call 911. Emergency ambulance on your plan: {{ambulance.in_network}}."
+        },
+        {
+          "type": "recap",
+          "heading": "What to remember",
+          "points": [
+            "Not sure what to do? The Cornell Health 24/7 line is {{anytime.cornell_health_247.phone}}.",
+            "Needs attention soon, but not life-threatening: urgent care, {{urgent_care.in_network}}.",
+            "A regular visit you book ahead: primary care, {{primary_care.in_network}}.",
+            "An emergency: call 911. Ambulance: {{ambulance.in_network}}. Emergency room: {{emergency_room.in_network}}."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "title": "Put it into practice",
+      "summary": "One real-life situation, using what you just learned.",
+      "estimated_minutes": 3,
+      "screens": [
+        {
+          "type": "story",
+          "kicker": "A situation to practice on",
+          "heading": "It is Saturday night and you have a fever",
+          "text": "You moved to New York three weeks ago. It is 11 PM on Saturday. You feel hot, your throat hurts, and you have never used the health system here. The next three questions follow this night, and the bill that comes after it.",
+          "points_title": "What you already know",
+          "points": [
+            "A health care provider answers the Cornell Health line at any hour: {{anytime.cornell_health_247.phone}}",
+            "An urgent care visit on your plan: {{urgent_care.in_network}}",
+            "An emergency means calling 911"
+          ],
+          "aside": "Health101 does not tell you which option you need. These questions are about how your plan works."
+        },
+        {
+          "type": "check",
+          "heading": "Saturday, 11 PM",
+          "question": "You want to talk to a health care provider before you go anywhere. Which number is for that, at any hour?",
+          "options": [
+            "Cornell Health 24/7 line, {{anytime.cornell_health_247.phone}}",
+            "Student Health Benefits Office, {{contacts.student_health_benefits.phone}}",
+            "Aetna provider directory line, {{contacts.aetna_provider_line.phone}}"
+          ],
+          "correct_index": 0,
+          "feedback": "The Cornell Health line is open 24 hours and connects you to a health care provider. Student Health Benefits answers plan and billing questions. The Aetna line helps you find in-network doctors."
+        },
+        {
+          "type": "check",
+          "heading": "At the clinic",
+          "question": "You go to an in-network urgent care clinic, and the clinic does a blood test. How is the test billed on your plan?",
+          "options": [
+            "It is included in the {{urgent_care.in_network}}",
+            "{{diagnostic_test.in_network}}, on top of the {{urgent_care.in_network}}",
+            "{{emergency_room.in_network}}, the same as the emergency room"
+          ],
+          "correct_index": 1,
+          "feedback": "Tests are billed separately from the visit. The visit is {{urgent_care.in_network}}, and blood work is {{diagnostic_test.in_network}}. {{glossary.coinsurance}}"
+        },
+        {
+          "type": "check",
+          "heading": "Two weeks later",
+          "question": "A bill arrives and you do not understand one of the charges. Who do you ask?",
+          "options": [
+            "The Cornell Health 24/7 line, {{anytime.cornell_health_247.phone}}",
+            "The Aetna provider directory line, {{contacts.aetna_provider_line.phone}}",
+            "The Student Health Benefits Office, {{contacts.student_health_benefits.phone}}"
+          ],
+          "correct_index": 2,
+          "feedback": "Student Health Benefits answers plan and billing questions: {{contacts.student_health_benefits.phone}} or {{contacts.student_health_benefits.email}}. {{contacts.student_health_benefits.hours}}"
+        },
+        {
+          "type": "recap",
+          "heading": "You are ready for the quiz",
+          "points": [
+            "Any hour, to talk to a provider: {{anytime.cornell_health_247.phone}}.",
+            "A visit and its tests are billed separately: {{urgent_care.in_network}} for urgent care, {{diagnostic_test.in_network}} for blood work or an x-ray.",
+            "A bill you do not understand: Student Health Benefits, {{contacts.student_health_benefits.phone}}."
+          ]
+        }
+      ]
     }
   ],
   "quiz": {
@@ -216,21 +329,21 @@
         "feedback": "This plan does not require referrals. An in-network specialist visit is {{specialist.in_network}}."
       },
       {
-        "question": "Which number can you call at any hour to talk to a health care provider?",
-        "options": [
-          "Cornell Health 24/7 line, {{anytime.cornell_health_247.phone}}",
-          "Student Health Benefits Office, {{contacts.student_health_benefits.phone}}",
-          "Aetna provider directory line, {{contacts.aetna_provider_line.phone}}"
-        ],
-        "correct_index": 0,
-        "feedback": "The Cornell Health 24/7 line connects you to a health care provider by phone at any hour. Student Health Benefits answers plan and billing questions. The Aetna line helps you find in-network doctors."
+        "question": "How does your plan cover adult dental care?",
+        "options": ["{{ambulance.in_network}}", "{{primary_care.in_network}}", "{{adult_dental.in_network}}"],
+        "correct_index": 2,
+        "feedback": "Adult dental care: {{adult_dental.in_network}}. {{adult_dental.notes}}"
       },
       {
         "kind": "scenario",
-        "question": "You sprain your ankle on Sunday afternoon. It hurts, but you can walk. Which option has the lowest copay and can see you today?",
-        "options": ["Emergency room", "Urgent care", "Wait for a specialist"],
+        "question": "You sprain your ankle and go to an in-network urgent care clinic. The clinic takes an x-ray. What do you pay?",
+        "options": [
+          "Only the {{urgent_care.in_network}}",
+          "The {{urgent_care.in_network}} for the visit, plus {{diagnostic_test.in_network}} for the x-ray",
+          "{{emergency_room.in_network}}, because an x-ray counts as emergency care"
+        ],
         "correct_index": 1,
-        "feedback": "Urgent care takes walk-ins. Cost: {{urgent_care.in_network}}. An x-ray would cost extra ({{diagnostic_test.in_network}})."
+        "feedback": "The visit is {{urgent_care.in_network}}. The x-ray is billed separately: {{diagnostic_test.in_network}}."
       }
     ]
   }

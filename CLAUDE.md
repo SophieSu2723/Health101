@@ -13,7 +13,7 @@ You are building a working demo of **Health101** for Jovian (Cornell Tech Produc
 3. `docs/QA_BEHAVIOR.md`: how the plan-aware Q&A must behave, with a golden question set.
 4. `docs/PRODUCT_CONTEXT.md`: who it is for and why, in case a design choice needs it.
 5. `data/plans/cornell-shp-2026-27.json` and `data/resources/cornell-tech-care-locations.json`: the plan facts and places the app is grounded on.
-6. `content/course-cornell-tech-shp-2026-27.json`: content for the demo course (two lessons and a quiz).
+6. `content/course-cornell-tech-shp-2026-27.json`: content for the demo course (three lessons and a quiz). `content/mobile-sample-chats.json` holds the mobile app demo's example chats.
 7. `docs/SOURCES.md`: where every fact came from and what still needs a human check.
 
 ### Hard rules

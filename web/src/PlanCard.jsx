@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Fact, Phone, MapLink, useApp } from "./ui.jsx";
+import { Fact, Phone, useApp } from "./ui.jsx";
 
 // The reference a student keeps after onboarding. Everything shown here arrives from the
 // server as facts copied out of data/. Laid out to fit one frame without scrolling.
@@ -90,7 +90,7 @@ export default function PlanCard({ card, record }) {
               </p>
               {address && (
                 <p className="place-line">
-                  <Fact f={address} /> <MapLink address={address} label={p.map} />
+                  <Fact f={address} />
                 </p>
               )}
               <p className="place-line">

@@ -1,39 +1,61 @@
 {
-  "_readme": "Places and phone numbers for Cornell Tech students, taken from Cornell Tech's own Medical Resources page on Dec 1, 2026 through an automated page summary. The page says all listed providers accept the Student Health Plan and that they are not affiliated with Cornell. Travel times are the page's own figures. The page gives no opening hours, so none are stored: do not state hours. verified:false until a person checks each entry against the page.",
+  "_readme": "Places, phone lines and campus services for Cornell Tech students. Rebuilt Dec 3, 2026. The base list is Cornell Tech's own Medical Resources page, read on Dec 1 and again on Dec 3 with the same result. That page says all listed providers accept the Student Health Plan and are not affiliated with Cornell. What verified means here: verified:true = the address and phone were also found on the provider's own site or a second independent listing (named in confirmed_by). verified:false = taken from the Cornell Tech page only. Travel times are the Cornell Tech page's own figures. Hours come from provider listings and change often, so the UI should always say to call first. Array order is kept from the first version because the course content refers to entries by position.",
+  "last_checked": "2026-12-03",
   "source": {
     "title": "Cornell Tech Student & Academic Affairs: Medical Resources",
     "url": "https://studentaffairs.tech.cornell.edu/health-wellness/nyc-health-resources/medical-resources/"
   },
-  "campus_note": "Cornell Health's clinic is in Ithaca. Cornell Tech students use the New York City providers below. Weill Cornell Medicine is described by Cornell as the primary care provider for Cornell Tech students.",
+  "campus": { "name": "Cornell Tech", "address": "2 West Loop Road, New York, NY 10044", "getting_there": "F train to the Roosevelt Island stop, or the Roosevelt Island Tram from 59th Street and 2nd Avenue.", "source": "https://www.tech.cornell.edu/contact/", "verified": true },
+  "campus_note": "Cornell Health's clinic is in Ithaca. Cornell Tech students use the New York City providers below, and can reach Cornell Health by phone at any hour. Cornell Tech's page lists Weill Cornell Medicine first for primary care.",
   "primary_care": [
     { "name": "Weill Cornell Medicine primary care", "locations": [
-        { "address": "215 East 85th St, New York", "travel": "about 20 min, F/Q trains" },
-        { "address": "12 West 72nd St, New York", "travel": "about 25 min, F/B trains" },
-        { "address": "2315 Broadway at 84th St, New York", "travel": "about 40 min, F/1 trains" },
-        { "address": "40 Worth St, New York", "travel": "about 40 min, F/N/Q/R/W trains" }
-      ], "phone": "646-962-2399", "tip": "When you call, say you are a Cornell Tech student. You can also schedule online.", "verified": false },
+        { "address": "215 East 85th St, New York, NY 10028", "travel": "about 20 min, F/Q trains", "office_phone": "646-962-7300" },
+        { "address": "12 West 72nd St, New York, NY 10023", "travel": "about 25 min, F/B trains", "office_phone": "646-962-7800" },
+        { "address": "2315 Broadway at 84th St, New York, NY 10024", "travel": "about 40 min, F/1 trains", "office_phone": "646-962-2110" },
+        { "address": "40 Worth St, Suite 402, New York, NY 10013", "travel": "about 40 min, F/N/Q/R/W trains", "office_phone": "646-962-3400" }
+      ], "phone": "646-962-2399", "tip": "When you call, say you are a Cornell Tech student. You can also schedule online.", "note": "646-962-2399 is the number Cornell Tech gives. Weill Cornell's own site lists it for its Iris Cantor Health Center primary care office at 425 East 61st St. Each office also has its own number.", "website": "https://weillcornell.org/primary-care/locations", "confirmed_by": ["weillcornell.org primary care locations"], "verified": true },
     { "name": "Atrium Medical Associates", "address": "160 East 56th St, Floor 12, New York", "travel": "about 20 min, F train", "phone": "212-457-1722", "verified": false },
     { "name": "Mount Sinai Doctors, West Park Medical Group", "address": "200 West 57th St, 13th and 15th Floors, New York, NY 10019", "travel": "about 20 min, F train", "phone": "212-247-8100", "verified": false },
     { "name": "Mount Sinai Doctors Ansonia", "address": "2109 Broadway, between 73rd and 74th Sts, New York", "travel": "about 20 min, F/1 trains", "phone": "212-523-8672", "verified": false },
     { "name": "Mount Sinai Doctors Astoria", "address": "25-20 30th Avenue, 4th Floor, Astoria, NY 11102", "travel": "about 30 min, F/N trains", "phone": "718-808-7777", "verified": false }
   ],
   "urgent_care": [
-    { "name": "CityMD", "address": "1150 3rd Ave, New York", "phone": "212-729-4668", "verified": false },
-    { "name": "CityMD East", "address": "336 East 86th St, New York", "phone": "212-933-1364", "verified": false },
+    { "name": "CityMD East 67th", "address": "1150 3rd Ave, New York, NY 10065", "phone": "212-933-0007", "hours": "Listed as Monday to Friday 8 AM to 8 PM, Saturday and Sunday 8 AM to 6 PM. Call first.", "walk_in": "Yes, no appointment needed", "travel": "A short walk from the Lexington Av/63 St stop on the F train", "services": "X-rays and rapid lab tests on site", "correction": "Cornell Tech's page lists 212-729-4668 for this address. CityMD and Mount Sinai list that number for the East 37th location (561 3rd Ave) and give 212-933-0007 for 1150 3rd Ave.", "confirmed_by": ["citymd.com East 67th page", "mountsinai.org CityMD Manhattan list", "summithealth.com location page"], "verified": true },
+    { "name": "CityMD East 86th", "address": "336 East 86th St, New York, NY 10028", "phone": "212-933-1364", "hours": "Listed as Monday to Friday 7 AM to 11 PM, Saturday and Sunday 9 AM to 9 PM. Call first.", "walk_in": "Yes, no appointment needed", "confirmed_by": ["citymd.com East 86th page", "mountsinai.org CityMD Manhattan list"], "verified": true },
     { "name": "Astoria Urgent Medical Care", "address": "32-74 Steinway Street, Astoria, Queens", "phone": "718-721-0101", "verified": false },
-    { "name": "MedRite Urgent Care", "address": "919 2nd Ave, New York", "phone": "212-935-3333", "verified": false }
+    { "name": "MedRite Urgent Care, Midtown East", "address": "919 2nd Ave, New York, NY 10017", "phone": "212-935-3333", "hours": "Listings disagree. MedRite's own page shows 8 AM to 8 PM on weekdays and 9 AM to 6 PM on Sunday. Call first.", "walk_in": "Yes", "confirmed_by": ["medriteurgentcare.com Midtown East page", "independent listings"], "verified": true }
   ],
-  "urgent_care_cost_note": "The page states SHP students are charged $50 per urgent care visit.",
+  "urgent_care_cost_note": "The page states SHP students are charged $50 per urgent care visit. The plan summary and certificate say the same.",
   "emergency": [
-    { "name": "NewYork-Presbyterian / Weill Cornell Medical Center", "address": "525 East 68th St (east of York Ave), New York", "phone": "212-746-5454", "note": "Described by Cornell Tech as the closest major emergency center to campus.", "nearest": true, "verified": false },
+    { "name": "NewYork-Presbyterian / Weill Cornell Medical Center", "address": "525 East 68th St (east of York Ave), New York, NY 10065", "phone": "212-746-5454", "emergency_department_phone": "212-746-5026", "hours": "Open 24 hours, 7 days a week", "note": "Described by Cornell Tech as the closest major emergency center to campus.", "nearest": true, "confirmed_by": ["nyp.org"], "verified": true },
     { "name": "NYU Medical Center", "address": "560 First Ave (at 33rd St), New York", "phone": "212-263-5550", "verified": false },
     { "name": "Bellevue Hospital Center", "address": "462 First Ave (at 27th St), New York", "phone": "212-562-1000", "verified": false },
-    { "name": "NewYork-Presbyterian Lower Manhattan Hospital", "address": "170 William St, New York", "phone": "212-312-5000", "verified": false },
+    { "name": "NewYork-Presbyterian Lower Manhattan Hospital", "address": "170 William St, New York, NY 10038", "phone": "212-312-5000", "confirmed_by": ["weillcornell.org"], "verified": true },
     { "name": "Lenox Hill Healthplex", "address": "30 Seventh Ave (between 12th and 13th Sts), New York", "phone": "646-665-6000", "verified": false }
   ],
+  "emergency_list_note": "Cornell Tech's page also lists 'Roosevelt/St. Luke's Hospital Center, 1000 Tenth Avenue, 212.263.7300'. It is left out here because the hospital name on the page looks out of date and the phone number could not be confirmed.",
   "womens_and_reproductive_health": [
-    { "name": "Iris Cantor Women's Health Center at Weill Cornell", "address": "425 East 61st St, New York", "travel": "about 20 min, F train", "phone": "212-821-0800", "verified": false },
+    { "name": "Iris Cantor Women's Health Center at Weill Cornell", "address": "425 East 61st St, New York, NY 10065", "travel": "about 20 min, F train", "phone": "212-821-0800", "verified": false },
     { "name": "Planned Parenthood", "address": "26 Bleecker St, New York", "travel": "about 30 min, F train", "phone": "212-965-7000", "verified": false }
+  ],
+  "pharmacy_near_campus": [
+    { "name": "Walgreens / Duane Reade, Roosevelt Island", "address": "425 Main Street, Roosevelt Island, New York", "phone": "646-521-2260", "note": "Cornell Health lists it as a walk-in place for Tdap and meningococcal vaccines. Whether it is in the OptumRx pharmacy network was not checked: use the OptumRx pharmacy finder.", "source": "https://health.cornell.edu/getcare/healthrequirements/CornellTech", "verified": false }
+  ],
+  "mental_health_on_campus": {
+    "embedded_therapist": { "name": "Sarah Rubenstein-Gillis, LCSW", "role": "Cornell Health (CAPS) embedded therapist for Cornell Tech", "where": "Bloomberg Center, 2nd floor, and by Zoom. For Zoom you must be in the New York City area at the time." },
+    "lets_talk": { "what": "Free drop-in conversation with the therapist, no appointment, first come first served, about 20 to 25 minutes", "when": "Thursdays 11:30 AM to 1:00 PM", "where": "Bloomberg 277, or by Zoom", "limit": "Not a substitute for counseling and not for urgent concerns or emergencies." },
+    "counseling": { "how": "Book a free 25-minute CAPS access appointment in myCornellHealth (Appointments), and ask for the Cornell Tech therapist. Follow-up visits are booked with her directly.", "cost": "The first access appointment is free. Individual counseling has a $10 copay billed to your Bursar account. Insurance is not charged." },
+    "portal": "https://mycornellhealth.health.cornell.edu/",
+    "phone": "607-255-5155",
+    "source": "https://health.cornell.edu/services/mental-health-care/embedded/Tech",
+    "confirmed_by": ["health.cornell.edu Cornell Tech and NYC programs page"],
+    "verified": true,
+    "note": "Drop-in times change by semester. The schedule was read on Dec 3, 2026."
+  },
+  "mental_health_off_campus": [
+    { "name": "Rivia Mind", "what": "Counseling and psychiatry in Midtown Manhattan, in person and online. Accepts the SHP; counseling visits typically have a $10 copay.", "website": "https://riviamind.com/", "source": "https://health.cornell.edu/node/25816", "verified": false },
+    { "name": "Teladoc Health", "what": "Online therapy 7 days a week and psychiatry. Accepts the SHP. $10 copay for a mental health visit.", "website": "https://www.teladochealth.com/", "verified": true },
+    { "name": "ThrivingCampus", "what": "Directory of off-campus mental health providers, filterable by location and insurance.", "website": "https://cornell.thrivingcampus.com/", "source": "https://health.cornell.edu/node/25816", "verified": false }
   ],
   "mental_health_finders": [
     { "name": "Aetna DocFinder", "what": "Find therapists who accept the Aetna Student Health Plan" },
@@ -43,10 +65,56 @@
   ],
   "anytime_phone_lines": [
     { "name": "Emergency (New York City)", "phone": "911", "use_for": "Any life-threatening emergency" },
-    { "name": "Cornell Health 24/7 phone consultation", "phone": "607-255-5155", "use_for": "Talk to a health care provider by phone at any hour about an urgent physical or mental health concern", "verified": false },
+    { "name": "Cornell Health 24/7 phone consultation", "phone": "607-255-5155", "use_for": "Talk to a health care provider by phone at any hour about a physical, mental health, or alcohol or drug concern. Open to all Cornell students in the US. After hours a nurse or licensed therapist from an on-call service answers, and interpretation is available. Not for emergencies: call 911.", "cost": "Cornell's page does not state a cost.", "confirmed_by": ["health.cornell.edu 24/7 phone consultation page", "health.cornell.edu Cornell Tech page"], "verified": true },
     { "name": "Cornell Tech Safety & Security, 24-hour dispatch", "phone": "646-971-3611", "use_for": "Campus safety and help reaching emergency services", "verified": false },
     { "name": "NYC Well", "phone": "1-888-NYC-WELL (text WELL to 65173)", "use_for": "Crisis counseling and suicide prevention, 24 hours", "verified": false },
-    { "name": "Poison Control", "phone": "1-800-222-1222", "use_for": "Poisoning or medication mix-ups", "verified": false }
+    { "name": "Poison Control", "phone": "1-800-222-1222", "use_for": "Poisoning or medication mix-ups", "verified": false },
+    { "name": "988 Suicide & Crisis Lifeline", "phone": "988", "use_for": "Mental health crisis, call or text, 24 hours", "note": "The plan's Certificate of Coverage tells members they may call 988 in a mental health crisis.", "confirmed_by": ["Cornell SHP Certificate of Coverage 2026-27"], "verified": true },
+    { "name": "Roosevelt Island Public Safety", "phone": "212-832-4545", "use_for": "Public safety on Roosevelt Island, 24 hours", "verified": false },
+    { "name": "Teladoc general medical", "phone": "1-800-835-2362", "use_for": "Phone or video visit with a doctor at any hour for common, non-urgent problems. $25 copay on the SHP.", "confirmed_by": ["Cornell Student Health Benefits Teladoc page"], "verified": true }
   ],
-  "crisis_line_note": "The source page lists the older national suicide prevention number 1-800-273-8255. The current national number is 988 (Suicide & Crisis Lifeline). Confirm before showing either in the UI."
+  "other_hotlines": [
+    { "name": "Safe Horizon (domestic violence)", "phone": "1-800-621-HOPE", "verified": false },
+    { "name": "National Sexual Assault Hotline", "phone": "800-656-HOPE", "verified": false },
+    { "name": "Womankind (multilingual helpline for domestic and sexual violence)", "phone": "888-888-7702", "verified": false },
+    { "name": "Samaritans emotional support hotline", "phone": "212-673-3000", "verified": false },
+    { "name": "Trans Lifeline", "phone": "877-565-8860", "verified": false },
+    { "name": "NYC Anti-Violence Project (LGBTQ)", "phone": "212-714-1141", "verified": false }
+  ],
+  "crisis_line_note": "Resolved Dec 3: the Cornell Tech page still lists the older national number 1-800-273-8255. The current national number, 988, is named in the plan's own Certificate of Coverage and is now in anytime_phone_lines. Show 988, not the old number.",
+  "student_health_fee": {
+    "value": "$183 per semester for 2026-27 for NYC students, billed to the Bursar account at the start of each semester. It is separate from the SHP premium.",
+    "pays_for": "Cornell Health services for Cornell Tech students: the 24/7 phone line, the embedded therapist, Zoom telehealth and referral help.",
+    "source": "https://health.cornell.edu/node/25816",
+    "verified": false,
+    "note": "Single official page."
+  },
+  "new_student_health_requirements": {
+    "summary": "All new Cornell Tech students must complete Cornell's New Student Health Requirements in myCornellHealth before attending in person.",
+    "required_immunizations": ["Measles, mumps, rubella (MMR): two doses, or proof of immunity", "Meningococcal: ACWY vaccine within the past 5 years, or a MenB series, or a signed waiver", "Tdap: one dose at age 10 or older, plus a tetanus booster if it was more than 10 years ago", "Varicella (chickenpox): two doses, or proof of illness or immunity"],
+    "tb_screening": "Complete the TB risk screen in myCornellHealth. If it shows increased risk, a TB blood test is required. Skin tests are not accepted.",
+    "deadline_fall_2026": "June 10, 2026 for first-year students; July 23, 2026 for transfer students",
+    "holds": "A hold on class enrollment changes from July 8, 2026, an add/drop hold from August 6, 2026, and possible withdrawal from September 10, 2026 if still incomplete.",
+    "cost": "Required immunizations and TB screening are covered by the SHP.",
+    "where_in_nyc": "Weill Cornell's Iris Cantor Health Center offers vaccination appointments. The Walgreens / Duane Reade at 425 Main Street on Roosevelt Island offers Tdap and meningococcal vaccines as a walk-in.",
+    "requirements_office_phone": "607-255-4364 (Monday to Friday, 8:30 AM to 4:30 PM Eastern)",
+    "portal": "https://mycornellhealth.health.cornell.edu/",
+    "source": "https://health.cornell.edu/getcare/healthrequirements/CornellTech",
+    "verified": false,
+    "note": "Single official page, for the Fall 2026 intake. Dates will change for the next intake."
+  },
+  "sources": [
+    { "title": "Cornell Tech Student & Academic Affairs: Medical Resources", "url": "https://studentaffairs.tech.cornell.edu/health-wellness/nyc-health-resources/medical-resources/" },
+    { "title": "Cornell Health: Cornell Tech & NYC Programs", "url": "https://health.cornell.edu/node/25816" },
+    { "title": "Cornell Health: CAPS Embedded Therapist, Cornell Tech", "url": "https://health.cornell.edu/services/mental-health-care/embedded/Tech" },
+    { "title": "Cornell Health: 24/7 Phone Consultation", "url": "https://health.cornell.edu/get-care/247-phone-consultation" },
+    { "title": "Cornell Health: New Student Health Requirements, Cornell Tech", "url": "https://health.cornell.edu/getcare/healthrequirements/CornellTech" },
+    { "title": "CityMD East 67th", "url": "https://www.citymd.com/urgent-care-locations/ny/east-67th" },
+    { "title": "CityMD East 86th", "url": "https://www.citymd.com/urgent-care-locations/ny/east-86th" },
+    { "title": "Mount Sinai: CityMD Manhattan locations", "url": "https://www.mountsinai.org/locations/urgent-care/citymd-manhattan" },
+    { "title": "MedRite Midtown East", "url": "https://medriteurgentcare.com/places/midtown-east-clinic" },
+    { "title": "NewYork-Presbyterian / Weill Cornell: helpful telephone numbers", "url": "https://www.nyp.org/emergency-medicine/weill-cornell/helpful-telephone-numbers" },
+    { "title": "Weill Cornell Medicine: Primary Care locations", "url": "https://weillcornell.org/primary-care/locations" },
+    { "title": "Cornell Tech: Contact", "url": "https://www.tech.cornell.edu/contact/" }
+  ]
 }

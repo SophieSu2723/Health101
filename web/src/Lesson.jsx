@@ -1,16 +1,41 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Question, Rich, useApp } from "./ui.jsx";
 
-// One lesson = one page of the course. Its screens (reading, cards to turn over, a table,
-// a quick check, a recap) are shown one at a time, so each fits the frame without scrolling.
+// One lesson = one page of the course. Its screens (reading, cards to turn over, a diagram,
+// a table, a quick check, a recap) are shown one at a time, so each fits the frame without
+// scrolling. A screen with something to do (cards, a question) must be finished before
+// "Continue" works, the way an online course works. A finished lesson can be reviewed freely.
 
-function FlipCard({ card }) {
+function FlipCard({ card, seen, onSeen }) {
   const { s } = useApp();
   const [flipped, setFlipped] = useState(false);
+  const toggle = () => {
+    setFlipped((f) => !f);
+    onSeen();
+  };
+  // A div, not a button: the back of a card can hold links (an address, a phone number).
   return (
-    <button className="flip" aria-pressed={flipped} onClick={() => setFlipped((f) => !f)}>
+    <div
+      className={`flip ${seen ? "seen" : ""}`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={flipped}
+      onClick={toggle}
+      onKeyDown={(e) => {
+        if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) {
+          e.preventDefault();
+          toggle();
+        }
+      }}
+    >
       <span className="flip-inner">
         <span className="face front" aria-hidden={flipped}>
+          {seen && (
+            <span className="face-seen">
+              <Check />
+              <span className="sr-only">{s.lesson.seen}</span>
+            </span>
+          )}
           <strong className="face-title">
             <Rich parts={card.front} />
           </strong>
@@ -21,7 +46,7 @@ function FlipCard({ card }) {
           )}
           <span className="face-hint">{s.lesson.flipHint}</span>
         </span>
-        <span className="face back" aria-hidden={!flipped}>
+        <span className="face back" aria-hidden={!flipped} inert={!flipped}>
           <span className="face-label">
             <Rich parts={card.front} />
           </span>
@@ -31,14 +56,132 @@ function FlipCard({ card }) {
           <span className="face-hint">{s.lesson.flipBackHint}</span>
         </span>
       </span>
-    </button>
+    </div>
   );
 }
 
-function Screen({ screen, picked, onPick }) {
+// "Who pays" bar. Blue is the student's part, green is the plan's part. `you` is the blue
+// part as a percentage of the bar. The bars carry no figures of their own: every amount
+// shown beside them is a fact from data/.
+function PayBar({ you, size }) {
+  return (
+    <span className={`paybar ${size ?? ""}`} aria-hidden="true">
+      {you > 0 && <span className="pay-you" style={{ flexBasis: `${you}%` }} />}
+      {you < 100 && <span className="pay-plan" />}
+    </span>
+  );
+}
+
+// The first percentage written in a piece of content, for example 10 from "10% coinsurance".
+function percentIn(parts) {
+  const text = typeof parts === "string" ? parts : (parts ?? []).map((p) => (typeof p === "string" ? p : (p.value ?? ""))).join("");
+  const m = /(\d{1,3})\s*%/.exec(text);
+  return m ? Math.min(100, Number(m[1])) : null;
+}
+
+function TermVisual({ item }) {
+  const { s } = useApp();
+  const l = s.lesson;
+  const legend = (a, b) => (
+    <span className="pay-legend" aria-hidden="true">
+      <span className="you-key">{a}</span>
+      {b && <span className="plan-key">{b}</span>}
+    </span>
+  );
+  let bars = null;
+  if (item.visual === "copay") {
+    // Two bills of different size, the same fixed part for the student.
+    bars = (
+      <>
+        <span className="bill-row">
+          <span className="bill-name">{l.smallBill}</span>
+          <span className="paybar fixed short" aria-hidden="true">
+            <span className="pay-you" />
+            <span className="pay-plan" />
+          </span>
+        </span>
+        <span className="bill-row">
+          <span className="bill-name">{l.bigBill}</span>
+          <span className="paybar fixed" aria-hidden="true">
+            <span className="pay-you" />
+            <span className="pay-plan" />
+          </span>
+        </span>
+        {legend(l.legendYou, l.legendPlan)}
+      </>
+    );
+  } else if (item.visual === "deductible") {
+    bars = (
+      <>
+        <span className="paybar first" aria-hidden="true">
+          <span className="pay-you" />
+          <span className="pay-shared" />
+        </span>
+        {legend(l.youFirst, l.thenShared)}
+      </>
+    );
+  } else if (item.visual === "coinsurance") {
+    const pct = percentIn(item.on_plan);
+    if (pct === null) return null;
+    bars = (
+      <>
+        <PayBar you={pct} />
+        {legend(l.legendYou, l.legendPlan)}
+      </>
+    );
+  } else return null;
+  return (
+    <div className="term-visual">
+      {bars}
+      {item.visual_caption && (
+        <p className="visual-caption">
+          <Rich parts={item.visual_caption} />
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Screen({ screen, picked, onPick, turned, onTurn }) {
   const { s } = useApp();
   const l = s.lesson;
   switch (screen.type) {
+    case "facts":
+      return (
+        <div className="screen facts">
+          <p className="eyebrow">
+            <Rich parts={screen.kicker} />
+          </p>
+          <h2 className="screen-title big">
+            <Rich parts={screen.heading} />
+          </h2>
+          <p className="story-text">
+            <Rich parts={screen.text} />
+          </p>
+          <dl className="statgrid">
+            {screen.stats.map((st, i) => (
+              <div key={i}>
+                <dt>
+                  <Rich parts={st.label} />
+                </dt>
+                <dd>
+                  <Rich parts={st.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {screen.stats_note && (
+            <p className="fineprint">
+              <Rich parts={screen.stats_note} />
+            </p>
+          )}
+          {screen.aside && (
+            <p className="callout">
+              <Rich parts={screen.aside} />
+            </p>
+          )}
+        </div>
+      );
     case "story":
       return (
         <div className="screen story">
@@ -86,7 +229,7 @@ function Screen({ screen, picked, onPick }) {
           </p>
           <div className={`flipgrid cols-${screen.columns ?? 2}`}>
             {screen.cards.map((c, i) => (
-              <FlipCard key={i} card={c} />
+              <FlipCard key={i} card={c} seen={turned.includes(i)} onSeen={() => onTurn(i)} />
             ))}
           </div>
           {screen.footnote && (
@@ -114,6 +257,7 @@ function Screen({ screen, picked, onPick }) {
                 <p className="term-def">
                   <Rich parts={t.definition} />
                 </p>
+                <TermVisual item={t} />
                 <div className="term-yours">
                   <span>
                     <Rich parts={t.on_plan_label} />
@@ -127,6 +271,42 @@ function Screen({ screen, picked, onPick }) {
           </div>
         </div>
       );
+    case "stages":
+      return (
+        <div className="screen">
+          <h2 className="screen-title">
+            <Rich parts={screen.heading} />
+          </h2>
+          <p className="screen-text">
+            <Rich parts={screen.text} />
+          </p>
+          <ol className="stages">
+            {screen.stages.map((st, i) => (
+              <li className="stage" key={i}>
+                <p className="stage-label">
+                  <span className="stage-num" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <Rich parts={st.label} />
+                </p>
+                <PayBar you={st.visual === "you" ? 100 : st.visual === "plan" ? 0 : 22} size="tall" />
+                <p className="stage-who">{st.visual === "you" ? l.youPay : st.visual === "plan" ? l.planPays : l.youShare}</p>
+                <p className="stage-marker">
+                  <Rich parts={st.marker} />
+                </p>
+                <p className="stage-text">
+                  <Rich parts={st.text} />
+                </p>
+              </li>
+            ))}
+          </ol>
+          {screen.footnote && (
+            <p className="callout">
+              <Rich parts={screen.footnote} />
+            </p>
+          )}
+        </div>
+      );
     case "table":
       return (
         <div className="screen">
@@ -136,7 +316,7 @@ function Screen({ screen, picked, onPick }) {
           <p className="screen-text">
             <Rich parts={screen.text} />
           </p>
-          <table className="compare">
+          <table className={`compare ${screen.variant ? `is-${screen.variant}` : ""}`}>
             <thead>
               <tr>
                 {screen.columns.map((c, i) => (
@@ -153,7 +333,7 @@ function Screen({ screen, picked, onPick }) {
                     <Rich parts={r.label} />
                   </th>
                   {r.values.map((v, j) => (
-                    <td key={j} className={j === 0 ? "good" : ""}>
+                    <td key={j} className={j === 0 && !screen.variant ? "good" : ""}>
                       <Rich parts={v} />
                     </td>
                   ))}
@@ -200,16 +380,23 @@ function Screen({ screen, picked, onPick }) {
   }
 }
 
-export default function Lesson({ lesson, number, total, onFinish, onExit }) {
+export default function Lesson({ lesson, number, total, completed, onFinish, onExit }) {
   const { s } = useApp();
   const l = s.lesson;
   const [idx, setIdx] = useState(0);
   const [picks, setPicks] = useState({}); // answers to this lesson's quick checks, by screen
+  const [turned, setTurned] = useState({}); // cards turned over at least once, by screen
+  const [review] = useState(completed); // a lesson finished earlier can be paged through freely
   const heading = useRef(null);
   const screens = lesson.screens;
   const screen = screens[idx];
   const last = idx === screens.length - 1;
-  const blocked = screen.type === "check" && picks[idx] === undefined;
+
+  const seen = turned[idx] ?? [];
+  const cardsLeft = screen.type === "cards" ? screen.cards.length - seen.length : 0;
+  const unanswered = screen.type === "check" && picks[idx] === undefined;
+  const blocked = !review && (unanswered || cardsLeft > 0);
+  const status = !blocked ? l.screenOf(idx + 1, screens.length) : unanswered ? l.answerFirst : l.turnAll(seen.length, screen.cards.length);
 
   useEffect(() => {
     heading.current?.focus();
@@ -231,14 +418,21 @@ export default function Lesson({ lesson, number, total, onFinish, onExit }) {
         </ol>
       </header>
 
-      <Screen key={idx} screen={screen} picked={picks[idx] ?? null} onPick={(i) => setPicks((p) => ({ ...p, [idx]: i }))} />
+      <Screen
+        key={idx}
+        screen={screen}
+        picked={picks[idx] ?? null}
+        onPick={(i) => setPicks((p) => ({ ...p, [idx]: i }))}
+        turned={seen}
+        onTurn={(i) => setTurned((t) => ((t[idx] ?? []).includes(i) ? t : { ...t, [idx]: [...(t[idx] ?? []), i] }))}
+      />
 
       <footer className="lesson-nav">
         <button className="btn" onClick={() => (idx === 0 ? onExit() : setIdx(idx - 1))}>
           {l.back}
         </button>
-        <span className="lesson-count" aria-hidden="true">
-          {blocked ? l.answerFirst : l.screenOf(idx + 1, screens.length)}
+        <span className={`lesson-count ${blocked ? "todo" : ""}`} aria-live="polite">
+          {status}
         </span>
         <button className="btn primary" disabled={blocked} onClick={() => (last ? onFinish() : setIdx(idx + 1))}>
           {last ? l.finish : l.next}
