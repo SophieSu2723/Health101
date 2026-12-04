@@ -1,0 +1,429 @@
+{
+  "_readme": "Simplified Chinese version of content/course-cornell-tech-shp-2026-27.json, written Dec 4, 2026. Shown when the student picks 中文 on the Welcome page. RULES: keep the same lessons, screens, order and correct_index as the English file. Every plan figure, place, phone number and plan rule stays a {{token}}, so it is read from data/ and appears exactly as the data file writes it (in English). Do not type a dollar amount, percentage, phone number or address into this file. The short definitions of insurance words are translations of the English glossary lines, with their example figures left out. Terms follow terms_zh in data/bridges/china.json. The Chinese was written by Claude and has NOT been read by a native speaker. Run npm run check:content after any edit: it fails if this file and the English file fall out of step.",
+  "language": "zh-CN",
+  "language_label": "中文",
+  "translated_from": "content/course-cornell-tech-shp-2026-27.json",
+  "native_review": {
+    "done": false,
+    "note": "Needs a read-through by a Chinese-speaking student before it is shown as final."
+  },
+  "id": "course-cornell-tech-shp-2026-27",
+  "title": "10 分钟了解你的医疗保险",
+  "estimated_minutes": 10,
+  "lessons": [
+    {
+      "id": "how-it-works",
+      "title": "你的保险怎么用",
+      "summary": "共付额、自付额，以及网络内和网络外各付多少。",
+      "estimated_minutes": 4,
+      "screens": [
+        {
+          "type": "facts",
+          "kicker": "从这里开始",
+          "heading": "你的保险是 {{plan.name}}",
+          "text": "在美国，每次看病通常都要自己付一部分费用，付多少取决于你的保险计划。这一课用你自己的计划在 {{plan.year}} 学年的数字，说明它是怎么运作的。",
+          "stats": [
+            {
+              "label": "看一次医生",
+              "value": "{{primary_care.in_network}}"
+            },
+            {
+              "label": "每年的自付额（deductible）",
+              "value": "{{deductible.in_network}}"
+            },
+            {
+              "label": "一年最多自付",
+              "value": "{{out_of_pocket_limit.in_network}}"
+            },
+            {
+              "label": "紧急救护车",
+              "value": "{{ambulance.in_network}}"
+            }
+          ],
+          "stats_note": "以上是一个人的网络内（in-network）金额。",
+          "aside": "你的保险由 {{plan.administrator}} 管理。保险卡和账单上都会出现这个名字。",
+          "bridge": "where_insurance_comes_from"
+        },
+        {
+          "type": "terms",
+          "heading": "账单上常见的三个词",
+          "text": "每个词都配有你自己计划里的数字。色条中，蓝色是你付的部分，绿色是保险付的部分。",
+          "items": [
+            {
+              "term": "共付额（Copay）",
+              "visual": "copay",
+              "visual_caption": "每次就诊金额相同，与账单大小无关。",
+              "definition": "每次就诊或取药时支付的一笔固定金额。例如紧急护理（urgent care）：{{urgent_care.in_network}}。",
+              "on_plan_label": "你的计划：看一次医生",
+              "on_plan": "{{primary_care.in_network}}"
+            },
+            {
+              "term": "自付额（Deductible）",
+              "visual": "deductible",
+              "visual_caption": "你先付。之后保险开始分担。",
+              "definition": "每个保险年度里，在保险开始为大多数服务分担费用之前，由你自己支付的金额。也叫免赔额。",
+              "on_plan_label": "你的网络内自付额",
+              "on_plan": "{{deductible.in_network}}"
+            },
+            {
+              "term": "共同保险（Coinsurance）",
+              "visual": "coinsurance",
+              "visual_caption": "你和保险按百分比分摊账单。",
+              "definition": "按百分比计算的、由你承担的那部分账单，其余由保险支付。",
+              "on_plan_label": "你的计划：X 光或验血",
+              "on_plan": "{{diagnostic_test.in_network}}"
+            }
+          ],
+          "bridge": "when_you_pay"
+        },
+        {
+          "type": "stages",
+          "heading": "一个保险年度里，费用是怎么累计的",
+          "text": "蓝色是你付的部分，绿色是保险付的部分。",
+          "stages": [
+            {
+              "visual": "you",
+              "label": "保险年度开始时",
+              "marker": "在你付满 {{deductible.in_network}} 之前",
+              "text": "每个保险年度里，在保险开始为大多数服务付费之前，由你自己支付的金额。"
+            },
+            {
+              "visual": "share",
+              "label": "付满自付额之后",
+              "marker": "每次看病时",
+              "text": "你只付自己的那一份：共付额，例如 {{urgent_care.in_network}}；或共同保险，例如 {{diagnostic_test.in_network}}。"
+            },
+            {
+              "visual": "plan",
+              "label": "如果达到自付限额",
+              "marker": "在你付满 {{out_of_pocket_limit.in_network}} 之后",
+              "text": "一个保险年度里，你为承保服务最多支付的金额。达到之后，其余费用全部由保险支付。"
+            }
+          ],
+          "footnote": "自付额并不适用于所有服务。例如仿制药（generic）处方：{{rx_generic.in_network}}。"
+        },
+        {
+          "type": "table",
+          "heading": "尽量选择网络内的医生",
+          "text": "网络内（in-network）：与你的保险签有合同的医生和诊所，你付得更少。网络外（out-of-network）：没有与你的保险签合同的医生和诊所，你要付更大的一份。",
+          "columns": [
+            "你付费的项目",
+            "网络内",
+            "网络外"
+          ],
+          "rows": [
+            {
+              "label": "看医生",
+              "values": [
+                "{{primary_care.in_network}}",
+                "{{primary_care.out_of_network}}"
+              ]
+            },
+            {
+              "label": "看专科医生",
+              "values": [
+                "{{specialist.in_network}}",
+                "{{specialist.out_of_network}}"
+              ]
+            },
+            {
+              "label": "X 光或验血",
+              "values": [
+                "{{diagnostic_test.in_network}}",
+                "{{diagnostic_test.out_of_network}}"
+              ]
+            },
+            {
+              "label": "每年的自付额",
+              "values": [
+                "{{deductible.in_network}}",
+                "{{deductible.out_of_network}}"
+              ]
+            }
+          ],
+          "footnote": "想找网络内的医生，可以拨打 Aetna 医生名录热线：{{contacts.aetna_provider_line.phone}}。",
+          "bridge": "what_changes_the_price"
+        },
+        {
+          "type": "cards",
+          "columns": 2,
+          "heading": "预约前值得知道的事",
+          "text": "翻开每张卡片，查看你的计划给出的答案。",
+          "cards": [
+            {
+              "front": "看专科医生需要转诊吗？",
+              "back": "不需要。这个计划可以直接预约专科医生。网络内费用：{{specialist.in_network}}。"
+            },
+            {
+              "front": "牙科和眼科在保障范围内吗？",
+              "back": "成人牙科：{{adult_dental.in_network}}。成人常规眼科：{{adult_vision.in_network}}。Cornell 另外提供可自愿参加的牙科和眼科保险。学生健康福利办公室（Student Health Benefits Office）可以告诉你如何参加：{{contacts.student_health_benefits.phone}}。"
+            },
+            {
+              "front": "我一年最多可能付多少？",
+              "back": "自付限额（out-of-pocket limit）是一个保险年度里你为承保的医疗服务最多支付的金额，之后的费用全部由保险支付。你的计划的网络内限额是 {{out_of_pocket_limit.in_network}}。"
+            },
+            {
+              "front": "看不懂账单时该问谁？",
+              "back": "学生健康福利办公室：{{contacts.student_health_benefits.phone}} 或 {{contacts.student_health_benefits.email}}。你也可以随时问 Health101。"
+            }
+          ],
+          "bridge": "specialist"
+        },
+        {
+          "type": "check",
+          "heading": "随堂小测",
+          "question": "你预约了一位网络外的医生。这次就诊你要付多少？",
+          "options": [
+            "{{primary_care.in_network}}，和网络内一样",
+            "{{primary_care.out_of_network}}，而不是 {{primary_care.in_network}}",
+            "不用付。在这个计划里，看哪位医生费用都一样。"
+          ],
+          "correct_index": 1,
+          "feedback": "在网络外看医生是 {{primary_care.out_of_network}}，自付额是 {{deductible.out_of_network}}，而不是 {{deductible.in_network}}。预约前请拨打 {{contacts.aetna_provider_line.phone}} 确认。"
+        },
+        {
+          "type": "recap",
+          "heading": "要记住的要点",
+          "points": [
+            "网络内看医生或专科医生：{{primary_care.in_network}}。",
+            "你的自付额：网络内 {{deductible.in_network}}，网络外 {{deductible.out_of_network}}。",
+            "看专科医生不需要转诊。",
+            "成人牙科：{{adult_dental.in_network}}。成人常规眼科：{{adult_vision.in_network}}。",
+            "账单有疑问：学生健康福利办公室，{{contacts.student_health_benefits.phone}}。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "where-to-go",
+      "title": "去哪里看病",
+      "summary": "在 Cornell Tech 看病的四种方式、各自的费用和地点。",
+      "estimated_minutes": 3,
+      "screens": [
+        {
+          "type": "cards",
+          "columns": 2,
+          "heading": "看病的四种方式",
+          "text": "Cornell Health 的诊所在 Ithaca。在 Cornell Tech，你用的是下面这几种。翻开每张卡片，查看你的计划下的费用和该去哪里。",
+          "cards": [
+            {
+              "front": "现在就找人咨询",
+              "sub": "电话或视频问诊，在哪里都可以。",
+              "back": "Cornell Health 有一条 24 小时开通的电话热线：{{anytime.cornell_health_247.phone}}。医护人员可以帮你决定下一步怎么做。你的计划还包含任何时间都可以用的 Teladoc 视频问诊：{{telehealth.in_network}}。"
+            },
+            {
+              "front": "紧急护理（Urgent care）",
+              "sub": "不用预约的诊所，适合需要尽快处理、但没有生命危险的情况。",
+              "back": "你的计划下的费用：{{urgent_care.in_network}}。检查项目另外收费。不用预约，可以直接去。一家接受你的保险的诊所：{{urgent_care[0].name}}，{{urgent_care[0].address}}，{{urgent_care[0].phone}}。去之前先打电话确认是否营业。"
+            },
+            {
+              "front": "初级保健（Primary care）",
+              "sub": "需要提前预约的普通门诊。",
+              "back": "你的计划下的费用：{{primary_care.in_network}}。拨打 {{primary_care[0].phone}}，说明你是 Cornell Tech 的学生。其中一处诊所：{{primary_care[0].locations[0].address}}。Cornell Tech 列出的路程时间：{{primary_care[0].locations[0].travel}}。"
+            },
+            {
+              "front": "急诊室（Emergency room）",
+              "sub": "用于有生命危险的紧急情况。",
+              "back": "拨打 911。你的计划下的费用：{{emergency_room.in_network}}。下一页专门讲紧急情况。"
+            }
+          ],
+          "footnote": "Health101 不会告诉你应该选哪一种。如果你觉得可能是紧急情况，请拨打 911。"
+        },
+        {
+          "type": "cards",
+          "columns": 3,
+          "heading": "遇到紧急情况，先打 911",
+          "text": "呼吸困难、胸痛、大量出血或严重受伤都属于紧急情况。下面是这时你的保险的规则。",
+          "cards": [
+            {
+              "front": "救护车要多少钱？",
+              "back": "属于医疗上必需的紧急情况时：{{ambulance.in_network}}。不要因为担心费用而不打 911。"
+            },
+            {
+              "front": "急诊室要多少钱？",
+              "back": "{{emergency_room.in_network}}。{{emergency_room.notes}}"
+            },
+            {
+              "front": "离校园最近的急诊室是哪家？",
+              "back": "Cornell Tech 把 {{emergency[nearest].name}} 列为离校园最近的大型急诊中心：{{emergency[nearest].address}}，{{emergency[nearest].phone}}。"
+            }
+          ],
+          "bridge": "emergency_number"
+        },
+        {
+          "type": "map",
+          "group": "emergency",
+          "select": "nearest",
+          "heading": "Cornell Tech 名单上的急诊室",
+          "text": "已选中 Cornell Tech 说明离校园最近的那一家。遇到紧急情况，先打 911。",
+          "footnote": "你的计划下，去一次急诊室：{{emergency_room.in_network}}。"
+        },
+        {
+          "type": "map",
+          "group": "urgent_care",
+          "heading": "Cornell Tech 名单上的紧急护理诊所",
+          "text": "Cornell Tech 表示这些诊所接受学生健康保险（Student Health Plan）。选择一家诊所，查看它相对校园的位置。",
+          "footnote": "在其中任何一家就诊：{{urgent_care.in_network}}。营业时间可能有变，请先打电话。",
+          "bridge": "first_stop"
+        },
+        {
+          "type": "check",
+          "heading": "随堂小测",
+          "question": "你的室友呼吸困难。你首先做什么？",
+          "options": [
+            "查找最近的紧急护理诊所",
+            "拨打 911",
+            "给学生健康福利办公室发邮件"
+          ],
+          "correct_index": 1,
+          "feedback": "拨打 911。你的计划下的紧急救护车：{{ambulance.in_network}}。"
+        },
+        {
+          "type": "recap",
+          "heading": "要记住的要点",
+          "points": [
+            "不确定该怎么办？Cornell Health 24 小时热线：{{anytime.cornell_health_247.phone}}。",
+            "需要尽快处理、但没有生命危险：紧急护理，{{urgent_care.in_network}}。",
+            "提前预约的普通门诊：初级保健，{{primary_care.in_network}}。",
+            "紧急情况：拨打 911。救护车：{{ambulance.in_network}}。急诊室：{{emergency_room.in_network}}。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "title": "实际用一用",
+      "summary": "一个真实的生活场景，用上你刚学到的内容。",
+      "estimated_minutes": 3,
+      "screens": [
+        {
+          "type": "story",
+          "kicker": "一个练习场景",
+          "heading": "周六晚上，你发烧了",
+          "text": "你三周前搬到纽约。现在是周六晚上 11 点。你觉得身上发烫、喉咙痛，而且从来没有在这里看过病。接下来的三个问题围绕这个晚上，以及之后寄来的账单。",
+          "points_title": "你已经知道的",
+          "points": [
+            "Cornell Health 热线任何时间都有医护人员接听：{{anytime.cornell_health_247.phone}}",
+            "你的计划下，去一次紧急护理：{{urgent_care.in_network}}",
+            "紧急情况要拨打 911"
+          ],
+          "aside": "Health101 不会告诉你应该选哪一种。这些问题考的是你的保险怎么运作。"
+        },
+        {
+          "type": "check",
+          "heading": "周六晚上 11 点",
+          "question": "去任何地方之前，你想先和医护人员谈一谈。哪个号码是做这个用的，而且任何时间都能打？",
+          "options": [
+            "Cornell Health 24 小时热线，{{anytime.cornell_health_247.phone}}",
+            "学生健康福利办公室，{{contacts.student_health_benefits.phone}}",
+            "Aetna 医生名录热线，{{contacts.aetna_provider_line.phone}}"
+          ],
+          "correct_index": 0,
+          "feedback": "Cornell Health 热线 24 小时开通，可以接通医护人员。学生健康福利办公室回答保险和账单问题。Aetna 热线帮你找网络内的医生。"
+        },
+        {
+          "type": "check",
+          "heading": "在诊所",
+          "question": "你去了一家网络内的紧急护理诊所，诊所给你验了血。按你的计划，这项检查怎么收费？",
+          "options": [
+            "已包含在 {{urgent_care.in_network}} 里",
+            "{{diagnostic_test.in_network}}，在 {{urgent_care.in_network}} 之外另收",
+            "{{emergency_room.in_network}}，和急诊室一样"
+          ],
+          "correct_index": 1,
+          "feedback": "检查和就诊分开收费。就诊是 {{urgent_care.in_network}}，验血是 {{diagnostic_test.in_network}}。共同保险（coinsurance）是按百分比计算的、由你承担的那部分账单，其余由保险支付。"
+        },
+        {
+          "type": "check",
+          "heading": "两周后",
+          "question": "账单寄来了，其中一项收费你看不懂。该问谁？",
+          "options": [
+            "Cornell Health 24 小时热线，{{anytime.cornell_health_247.phone}}",
+            "Aetna 医生名录热线，{{contacts.aetna_provider_line.phone}}",
+            "学生健康福利办公室，{{contacts.student_health_benefits.phone}}"
+          ],
+          "correct_index": 2,
+          "feedback": "学生健康福利办公室回答保险和账单问题：{{contacts.student_health_benefits.phone}} 或 {{contacts.student_health_benefits.email}}。{{contacts.student_health_benefits.hours}}"
+        },
+        {
+          "type": "recap",
+          "heading": "你可以开始测验了",
+          "points": [
+            "任何时间想找医护人员咨询：{{anytime.cornell_health_247.phone}}。",
+            "就诊和检查分开收费：紧急护理 {{urgent_care.in_network}}，验血或 X 光 {{diagnostic_test.in_network}}。",
+            "看不懂的账单：学生健康福利办公室，{{contacts.student_health_benefits.phone}}。"
+          ]
+        }
+      ]
+    }
+  ],
+  "quiz": {
+    "title": "检查你对自己保险的了解",
+    "intro": "六个关于你自己保险的问题。每答一题就能看到答案，测验可以重做。",
+    "estimated_minutes": 2,
+    "questions": [
+      {
+        "question": "在网络内的紧急护理诊所就诊，你的共付额是多少？",
+        "options": [
+          "{{primary_care.in_network}}",
+          "{{urgent_care.in_network}}",
+          "{{emergency_room.in_network}}"
+        ],
+        "correct_index": 1,
+        "feedback": "紧急护理是 {{urgent_care.in_network}}。检查项目另外收费。一家接受你的保险的诊所：{{urgent_care[0].name}}，{{urgent_care[0].address}}。"
+      },
+      {
+        "question": "按你的计划，紧急救护车要多少钱？",
+        "options": [
+          "{{emergency_room.in_network}}",
+          "{{ambulance.in_network}}",
+          "{{diagnostic_test.in_network}}"
+        ],
+        "correct_index": 1,
+        "feedback": "{{ambulance.in_network}}。{{ambulance.notes}} 不要因为担心费用而不打 911。"
+      },
+      {
+        "question": "这个计划看专科医生需要转诊吗？",
+        "options": [
+          "需要，由初级保健医生转诊",
+          "不需要，可以直接预约",
+          "只有经国际学生办公室批准才可以"
+        ],
+        "correct_index": 1,
+        "feedback": "这个计划不需要转诊。网络内看一次专科医生是 {{specialist.in_network}}。"
+      },
+      {
+        "question": "你的计划怎样承保成人牙科？",
+        "options": [
+          "{{ambulance.in_network}}",
+          "{{primary_care.in_network}}",
+          "{{adult_dental.in_network}}"
+        ],
+        "correct_index": 2,
+        "feedback": "成人牙科：{{adult_dental.in_network}}。Cornell 另外提供可自愿参加的牙科和眼科保险。学生健康福利办公室可以告诉你如何参加：{{contacts.student_health_benefits.phone}}。"
+      },
+      {
+        "kind": "scenario",
+        "question": "你扭伤了脚踝，去了一家网络内的紧急护理诊所。诊所拍了一张 X 光片。你要付多少？",
+        "options": [
+          "只付 {{urgent_care.in_network}}",
+          "就诊付 {{urgent_care.in_network}}，X 光另付 {{diagnostic_test.in_network}}",
+          "{{emergency_room.in_network}}，因为 X 光算急诊"
+        ],
+        "correct_index": 1,
+        "feedback": "就诊是 {{urgent_care.in_network}}。X 光单独收费：{{diagnostic_test.in_network}}。"
+      },
+      {
+        "kind": "scenario",
+        "question": "这是你到纽约的第一个月，自付额还一分钱都没付过。医生给你开了一种仿制药（generic）。在网络内的药房，你要付多少？",
+        "options": [
+          "{{rx_generic.in_network}}",
+          "全价，因为你还没有付满自付额",
+          "{{diagnostic_test.in_network}}，和 X 光或验血一样"
+        ],
+        "correct_index": 0,
+        "feedback": "仿制药处方：{{rx_generic.in_network}}。自付额（deductible）：每个保险年度里，在保险开始为大多数服务分担费用之前，由你自己支付的金额。你的网络内自付额是 {{deductible.in_network}}。"
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "_readme": "The onboarding course shown in the demo: three lessons and a quiz. Order set on Dec 3, 2026 at Jovian's direction: plan facts first (lesson 1), places first (lesson 2), and only then scenarios that apply them (lesson 3). Wording is a draft, not the team's content. Every number, place and phone number is written as a token like {{urgent_care.in_network}} so the UI reads it from data/ instead of hard-coding it. Run npm run check:content after any edit. English only; translations need a native reader.",
+  "_readme": "The onboarding course shown in the demo: three lessons and a quiz. Order set on Dec 3, 2026 at Jovian's direction: plan facts first (lesson 1), places first (lesson 2), and only then scenarios that apply them (lesson 3). Wording is a draft, not the team's content. Every number, place and phone number is written as a token like {{urgent_care.in_network}} so the UI reads it from data/ instead of hard-coding it. Run npm run check:content after any edit. A translation sits beside this file with the language before .json (zh-CN so far): when a sentence, screen or answer changes here, change it there too, or the check fails and the translation is not served.",
   "id": "course-cornell-tech-shp-2026-27",
   "title": "Your health plan in 10 minutes",
   "estimated_minutes": 10,

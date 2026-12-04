@@ -1,29 +1,31 @@
 import { Fact, useApp } from "./ui.jsx";
 
 // The course overview: who it is for, which campus and plan it covers, and what is inside.
-export default function Welcome({ boot, items, nextUp, doneCount, go, open, onReset, prefs, onPrefs }) {
+export default function Welcome({ boot, course, items, nextUp, doneCount, go, open, onReset, prefs, onPrefs }) {
   const { s } = useApp();
   const w = s.welcome;
-  const { student, planCard, course, courseTitle } = boot;
+  const { student, planCard, courseTitle } = boot;
   const started = doneCount > 0;
   const cta = !started ? w.start : nextUp ? w.resume : w.review;
   const target = nextUp ? nextUp.route : items[0].route;
 
-  // Home country and language. A country that has a notes file in data/bridges/ adds notes to
-  // lessons 1 and 2. The language choice decides which of the file's two lines is shown.
+  // Home country and language. The home country starts as the United States, where the school
+  // is. A country that has a notes file in data/bridges/ adds notes to lessons 1 and 2. The
+  // language choice changes the whole course when it has a translation, and the notes with it.
   const bridges = boot.bridges ?? [];
   const bridge = bridges.find((b) => b.code === prefs.homeCountry);
-  const languages = [...new Map(bridges.map((b) => [b.language, b.languageLabel])).entries()];
-  const languageLabel = languages.find(([code]) => code === prefs.language)?.[1];
-  const choiceDetail = languageLabel
-    ? w.notesLanguage(languageLabel)
-    : bridge
-      ? w.notesOn
-      : prefs.homeCountry === "other"
-        ? w.notesOther
-        : prefs.homeCountry === ""
-          ? w.notesNone
-          : null;
+  const languages = [
+    ...new Map([...(boot.courseLanguages ?? []).map((l) => [l.code, l.label]), ...bridges.map((b) => [b.language, b.languageLabel])]).entries(),
+  ];
+  const choiceDetail = bridge ? w.notesOn : prefs.homeCountry === "other" ? w.notesOther : null;
+  // Country names in the language of the page, from the browser's own list.
+  const countryName = (b) => {
+    try {
+      return new Intl.DisplayNames([prefs.language || "en"], { type: "region" }).of(b.code) ?? b.country;
+    } catch {
+      return b.country;
+    }
+  };
 
   return (
     <div className="page welcome">
@@ -55,13 +57,12 @@ export default function Welcome({ boot, items, nextUp, doneCount, go, open, onRe
           <label className="you-choice">
             <span className="you-label">{w.homeCountry}</span>
             <select value={prefs.homeCountry} onChange={(e) => onPrefs({ homeCountry: e.target.value })}>
-              <option value="">{w.countryNone}</option>
+              <option value="US">{w.countryUS}</option>
               {bridges.map((b) => (
                 <option key={b.code} value={b.code}>
-                  {b.country}
+                  {countryName(b)}
                 </option>
               ))}
-              <option value="US">{w.countryUS}</option>
               <option value="other">{w.countryOther}</option>
             </select>
           </label>

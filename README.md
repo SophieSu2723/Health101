@@ -80,8 +80,10 @@ In the room, on the Mac:
 1. Canvas course, the page that embeds Health101 in an 800px tall iframe.
 2. Overview: greets the demo student by name, shows "Your campus is" and "Your plan is", and
    lists what is inside. The left rail shows the course outline, progress and the campus on
-   every page. The third box has two choices, "Home country" and "Language". Pick China to add
-   the home country notes to lessons 1 and 2 (see "Home country notes" below).
+   every page. The third box has two choices, "Home country" and "Language". Home country
+   starts as "United States", where the school is. Pick China to add the home country notes to
+   lessons 1 and 2. Pick "中文" to show the whole course in Chinese (see "Home country notes"
+   and "The course in Chinese" below).
 3. Lesson 1, "How your plan works" (facts): the plan in four numbers, copay, deductible and
    coinsurance with a "who pays" bar for each, how costs add up over a plan year, in-network
    next to out-of-network, cards to turn over, a quick check and a recap.
@@ -140,17 +142,46 @@ from `data/` through the same `{{tokens}}` as the rest of the course.
   where each home-country fact came from stay in the file and are never sent to the page.
 - **Six of the seven lines are shown.** The ambulance fee line is marked `verified: false` in
   the file (its source covers one province), so the app leaves it out.
-- **Language.** With "English" the notes are in English. With "中文" they are in Chinese, with
-  plan figures such as "$25 copay per visit" left in English because they are copied from the
-  data. For now the language choice changes these notes only. The rest of the course is in
-  English, and the page says so.
+- **Language.** With "English" the notes are in English. With "中文" they are in Chinese, like
+  the rest of the course, with plan figures such as "$25 copay per visit" left in English
+  because they are copied from the data.
 - **The Chinese text has not been read by a native speaker.** It was written by Claude. Have a
   Chinese-speaking student read the six lines before showing "中文" in the pitch.
   `npm run check:content` prints all six in both languages.
-- **Other choices.** "United States", "Another country" and no choice add no notes.
+- **Other choices.** "United States" (the default) and "Another country" add no notes.
 - **Not in the Q&A.** The chat is not given these lines and its instructions are unchanged.
 - **One note moved.** The "where you start" note sits on the urgent care map screen. The
   "Four ways to get care" screen has no spare room at a 900px wide frame.
+
+### The course in Chinese
+
+Picking "中文" under "Language" on the overview page shows the whole course in Simplified
+Chinese: the overview, the three lessons, the quiz, the plan card labels, the chat's own
+wording and its starter questions. The choice is independent of the home country.
+
+- **Where the text lives.** The lessons and quiz are in
+  `content/course-cornell-tech-shp-2026-27.zh-CN.json`, a full copy of the course file. Button
+  and label wording is the `"zh-CN"` block in `web/src/strings.js`. Another language is another
+  course file with the language before `.json`, plus a block in `strings.js`.
+- **What stays in English.** Everything read from `data/`: amounts such as "$25 copay per
+  visit", plan and place names, addresses, travel times, source titles, and three sentences
+  of plan rules (the emergency room note, the ambulance note and the benefits office hours).
+  Plan facts are never retyped or translated by hand, so they appear exactly as the data
+  files write them. The mobile app demo at `/app` also stays in English.
+- **Definitions.** The short definitions of copay, deductible, coinsurance, in-network,
+  out-of-network and out-of-pocket limit are translations of the English glossary lines,
+  with the example figures left out. Terms follow `terms_zh` in `data/bridges/china.json`.
+- **Kept in step by a check.** `npm run check:content` fails if the Chinese file has a
+  different screen, answer or `{{token}}` from the English file, or if a "$", "%" or a number
+  that is not in the English text has been typed into it. The server leaves out a translation
+  that fails and the course falls back to English. The check cannot tell whether the wording
+  is right: after editing an English sentence, edit the Chinese one too.
+- **The Chinese has not been read by a native speaker.** It was written by Claude. Have a
+  Chinese-speaking student read it before it is shown as final.
+- **The Q&A** answers in the language of the question, as before. Its instructions are
+  unchanged.
+- **Measured.** All 21 pages and screens fit the 800px frame in Chinese with the notes on, at
+  widths of 900, 1000, 1100 and 1280px, with cards turned and questions answered.
 
 ### The mobile app demo (`/app`)
 
@@ -199,7 +230,7 @@ Only the chat scrolls by design, and only its message list.
 ## Checks
 
 ```
-npm run check:content          # every {{token}} in the course and the home country notes resolves to a fact in data/
+npm run check:content          # every {{token}} in the course, its Chinese version and the home country notes resolves to a fact in data/, and the Chinese course matches the English one
 npm run golden                 # the 16 questions from docs/QA_BEHAVIOR.md, answers printed
 npm run golden -- --grade      # same, plus a first-pass PASS/FAIL from a second model
 npm run golden -- --only 7     # one question
@@ -306,5 +337,5 @@ reply fails too, the chat shows the fallback message with the Student Health Ben
 ## Not built
 
 Still not built: a real "near me" (the demo measures everything from campus), a figure for how
-many days ahead primary care usually books, the staff view, a full translation of the course
-(the language choice changes the home country notes only), and home country notes in the Q&A.
+many days ahead primary care usually books, the staff view, a native read of the Chinese course, Chinese versions of the facts in `data/`,
+and home country notes in the Q&A.

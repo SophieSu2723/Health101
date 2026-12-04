@@ -29,7 +29,14 @@ export default function App() {
     return r.ask ? { page: "welcome" } : r;
   });
   const [chatOpen, setChatOpen] = useState(() => Boolean(readHash().ask));
-  const s = strings.en;
+  // The language picked on the Welcome page. It changes the interface wording and, when the
+  // course has a translation in that language, the course itself. Plan figures are not translated.
+  const language = progress?.prefs?.language ?? "en";
+  const s = strings[language] ?? strings.en;
+
+  useEffect(() => {
+    document.documentElement.lang = strings[language] ? language : "en";
+  }, [language]);
 
   useEffect(() => {
     getBootstrap()
@@ -127,10 +134,11 @@ export default function App() {
     );
   }
 
-  const { course, planCard, student } = boot;
+  const { planCard, student } = boot;
+  const course = boot.courses?.[language] ?? boot.course;
   // The note that goes with a lesson screen, for the chosen home country, in the chosen language.
   // The lines come from data/bridges/ through the server. No country chosen, no notes.
-  const prefs = progress.prefs ?? { homeCountry: "", language: "en" };
+  const prefs = progress.prefs ?? { homeCountry: "US", language: "en" };
   const bridge = (boot.bridges ?? []).find((b) => b.code === prefs.homeCountry) ?? null;
   const homeNote = (id) => {
     const n = bridge?.notes[id];
@@ -238,7 +246,7 @@ export default function App() {
           </aside>
 
           <main className="main">
-            {page === "welcome" && <Welcome boot={boot} items={items} nextUp={nextUp} doneCount={doneCount} go={go} open={open} onReset={onReset} prefs={prefs} onPrefs={onPrefs} />}
+            {page === "welcome" && <Welcome boot={boot} course={course} items={items} nextUp={nextUp} doneCount={doneCount} go={go} open={open} onReset={onReset} prefs={prefs} onPrefs={onPrefs} />}
             {page === "lesson" && (
               <Lesson
                 key={route.id}

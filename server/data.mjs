@@ -250,6 +250,89 @@ export function loadBridges(render, missing) {
   return bridges;
 }
 
+// ---- The course in other languages ----
+// A translation sits beside the course file, with the language before ".json", for example
+// course-....zh-CN.json. It is a full copy of the course in that language. It must keep the
+// English course's shape and its {{tokens}}, so no plan fact can be dropped, swapped or typed in.
+const TOKEN = /\{\{([^}]+)\}\}/g;
+const tokensIn = (text) => [...text.matchAll(TOKEN)].map((m) => m[1].trim());
+const numbersIn = (text) => text.replace(TOKEN, " ").match(/\d+/g) ?? [];
+const TRANSLATION_ONLY_KEYS = new Set(["_readme", "language", "language_label", "translated_from", "native_review"]);
+// A definition token stands for an English sentence in data/. A translation may write that
+// sentence in its own language instead of using the token.
+const isDefinition = (token) => token.startsWith("glossary.") || token.endsWith(".definition");
+
+// Everything that makes a translation unsafe to show, as a list of plain sentences. Empty = fine.
+export function compareCourses(english, translated) {
+  const problems = [];
+  const walk = (a, b, path, key) => {
+    if (typeof a === "string") {
+      if (typeof b !== "string" || !b.trim()) return problems.push(`${path}: the text is missing`);
+      if (SKIP_KEYS.has(key) && key !== "columns") {
+        if (a !== b) problems.push(`${path}: must stay "${a}"`);
+        return;
+      }
+      const has = tokensIn(b);
+      for (const t of tokensIn(a)) if (!isDefinition(t) && !has.includes(t)) problems.push(`${path}: {{${t}}} from the English text is missing`);
+      const typed = b.replace(TOKEN, " ");
+      if (/[$%]/.test(typed)) problems.push(`${path}: a "$" or "%" is typed in. Plan figures must be {{tokens}}`);
+      const allowed = numbersIn(a);
+      for (const n of numbersIn(b)) if (!allowed.includes(n)) problems.push(`${path}: the number ${n} is typed in and is not in the English text`);
+      return;
+    }
+    if (Array.isArray(a)) {
+      if (!Array.isArray(b) || a.length !== b.length) return problems.push(`${path}: should have ${a.length} items`);
+      a.forEach((x, i) => walk(x, b[i], `${path}[${i}]`, key));
+      return;
+    }
+    if (a && typeof a === "object") {
+      if (!b || typeof b !== "object" || Array.isArray(b)) return problems.push(`${path}: is missing`);
+      for (const k of Object.keys(a)) {
+        if (k === "_readme") continue;
+        const at = path ? `${path}.${k}` : k;
+        if (!(k in b)) problems.push(`${at}: is missing`);
+        else walk(a[k], b[k], at, k);
+      }
+      for (const k of Object.keys(b)) {
+        if (!(k in a) && !(path === "" && TRANSLATION_ONLY_KEYS.has(k))) problems.push(`${path ? `${path}.${k}` : k}: is not in the English course`);
+      }
+      return;
+    }
+    if (a !== b) problems.push(`${path}: must stay ${JSON.stringify(a)}`);
+  };
+  walk(english, translated, "", "");
+  return problems;
+}
+
+export function loadCourseTranslations(courseRaw, render, missing) {
+  const dir = COURSE_FILE.slice(0, COURSE_FILE.lastIndexOf("/") + 1);
+  const stem = COURSE_FILE.slice(dir.length, -".json".length);
+  let files = [];
+  try {
+    files = readdirSync(new URL(dir, ROOT)).filter((f) => f.startsWith(`${stem}.`) && f.endsWith(".json") && f !== `${stem}.json`).sort();
+  } catch {
+    return [];
+  }
+  return files.map((f) => {
+    const file = dir + f;
+    try {
+      const raw = readJson(file);
+      if (typeof raw.language !== "string" || !raw.language) throw new Error("language is missing");
+      const { language, language_label, translated_from, native_review, ...body } = raw;
+      return {
+        language,
+        languageLabel: language_label ?? language,
+        nativeReviewed: native_review?.done === true,
+        file,
+        problems: compareCourses(courseRaw, raw),
+        course: renderDeep(body, render, missing),
+      };
+    } catch (err) {
+      return { language: null, languageLabel: f, nativeReviewed: false, file, problems: [`the file could not be read (${err.message})`], course: null };
+    }
+  });
+}
+
 function renderDeep(node, render, missing) {
   if (typeof node === "string") return render(node, missing);
   if (Array.isArray(node)) return node.map((x) => renderDeep(x, render, missing));
@@ -391,6 +474,7 @@ export function loadAll() {
   // Example conversations for the mobile app's chat list, filled from data/ the same way.
   const sampleChats = renderDeep(readJson(SAMPLE_CHATS_FILE).chats, render, missing);
   const bridges = loadBridges(render, missing);
+  const translations = loadCourseTranslations(courseRaw, render, missing);
   return {
     plan,
     places,
@@ -399,6 +483,7 @@ export function loadAll() {
     courseRaw,
     sampleChats,
     bridges,
+    translations,
     planCard: buildPlanCard(plan, places, placeIds),
     map,
     missingTokens: missing,

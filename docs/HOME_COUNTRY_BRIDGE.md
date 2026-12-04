@@ -29,15 +29,15 @@
 
 ### What was built (Dec 3, late evening)
 Decided with Jovian the same evening. Where this differs from the notes above, this section is what the app does.
-- **Two choices on the Welcome page**, in the box that used to say "Language: coming soon": "Home country" (China, United States, Another country, or none) and "Language" (English, 中文). Both are saved with the demo progress and cleared by "Reset demo".
+- **Two choices on the Welcome page**, in the box that used to say "Language: coming soon": "Home country" (United States, China or Another country; United States is the default since Dec 4) and "Language" (English, 中文). Both are saved with the demo progress and cleared by "Reset demo".
 - **Plain notes, no label, no country name on the note.** This follows the display rules in `china.json`, not the "Different from China" label suggested above. The country name appears only as an option in the Home country list.
-- **Language decides which line is shown.** English shows `en`, 中文 shows `zh`. The two are never stacked. Plan figures stay in English inside the Chinese line because they come from tokens. The language choice changes these notes only, and the Welcome page says so.
+- **Language decides which line is shown.** English shows `en`, 中文 shows `zh`. The two are never stacked. Plan figures stay in English inside the Chinese line because they come from tokens. Since Dec 4 the language choice also shows the whole course in Chinese (`content/course-cornell-tech-shp-2026-27.zh-CN.json`, see README).
 - **Six screens.** Lesson 1: the plan screen (`where_insurance_comes_from`), the three words screen (`when_you_pay`), the in-network table (`what_changes_the_price`), the "Good to know" cards (`specialist`). Lesson 2: the emergency cards (`emergency_number`) and the urgent care map (`first_stop`). A screen names its note with a `bridge` field in the course content file.
 - **`first_stop` is on the urgent care map screen**, not on "Four ways to get care", which has no spare room in the 800px frame at 900px wide.
 - **`ambulance_cost` is not shown.** Any line with `verified: false` is left out by the server.
 - **The Q&A is unchanged.** Step 3 above was not built. Jovian chose lessons only for the pitch.
 - **`{{campus.name}}` exists** and `npm run check:content` covers the bridge files: a token that does not resolve fails, and so does a screen that asks for a note a bridge file does not have.
-- **Still open:** the native read of the six Chinese lines.
+- **Still open:** the native read of the six Chinese lines, and of the Chinese course.
 
 ### Adding another country later
 - Copy the file, keep the same ids where the topic applies, and source every A-side fact. The China facts came from a Commonwealth Fund country profile. Check whether it publishes one in the same format for the next country before looking elsewhere.

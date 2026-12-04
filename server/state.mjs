@@ -10,8 +10,9 @@ const FILE = DIR + "state.json";
 
 // lessons: { "<lesson id>": "<time completed>" }   quiz: { correct, total, completedAt }
 // quizSkippedAt: set only by the presenter's skip-ahead shortcut. The quiz was passed over, not taken, so there is no score.
-// prefs: { homeCountry: "" (not chosen) or a code from the list the server allows, language: "en" or a bridge file's language }
-const empty = () => ({ lessons: {}, quiz: null, quizSkippedAt: null, planCardViewedAt: null, questionsAsked: 0, prefs: { homeCountry: "", language: "en" } });
+// prefs: { homeCountry: a code from the list the server allows, "US" until the student picks another (the school is in the United States),
+//          language: "en", or the language of a course translation or a notes file }
+const empty = () => ({ lessons: {}, quiz: null, quizSkippedAt: null, planCardViewedAt: null, questionsAsked: 0, prefs: { homeCountry: "US", language: "en" } });
 const shape = (saved) => {
   const e = empty();
   return {
@@ -21,7 +22,7 @@ const shape = (saved) => {
     planCardViewedAt: saved?.planCardViewedAt ?? e.planCardViewedAt,
     questionsAsked: Number.isInteger(saved?.questionsAsked) ? saved.questionsAsked : e.questionsAsked,
     prefs: {
-      homeCountry: typeof saved?.prefs?.homeCountry === "string" ? saved.prefs.homeCountry : e.prefs.homeCountry,
+      homeCountry: typeof saved?.prefs?.homeCountry === "string" && saved.prefs.homeCountry ? saved.prefs.homeCountry : e.prefs.homeCountry,
       language: typeof saved?.prefs?.language === "string" ? saved.prefs.language : e.prefs.language,
     },
   };

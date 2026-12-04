@@ -26,11 +26,18 @@ if (data.missingTokens.length) {
 }
 const STUDENT_ID = data.config.student.id;
 const LESSON_IDS = data.courseRaw.lessons.map((l) => l.id);
-// What the Welcome page may save: no country, the United States, another country, or a country
-// that has a notes file in data/bridges/. Languages: English, or a notes file's language.
+// The course in other languages: only translations that match the English course line for line
+// are served. One that does not is reported here and by npm run check:content, and left out.
+const TRANSLATIONS = data.translations.filter((t) => {
+  if (t.problems.length) console.error(`Course translation ${t.file} is not served: ${t.problems[0]}${t.problems.length > 1 ? ` (and ${t.problems.length - 1} more)` : ""}`);
+  return t.problems.length === 0;
+});
+// What the Welcome page may save: the United States (the default), another country, or a country
+// that has a notes file in data/bridges/. Languages: English, a course translation, or a notes
+// file's language.
 const PREFS_ALLOWED = {
-  countries: ["", "US", "other", ...data.bridges.map((b) => b.code)],
-  languages: ["en", ...data.bridges.map((b) => b.language)],
+  countries: ["US", "other", ...data.bridges.map((b) => b.code)],
+  languages: [...new Set(["en", ...TRANSLATIONS.map((t) => t.language), ...data.bridges.map((b) => b.language)])],
   skipAhead: data.config.skip_ahead === true, // presenter shortcut, see config/demo.json
 };
 
@@ -109,6 +116,8 @@ routes.set("GET /api/bootstrap", (req, res) => {
     student: data.config.student,
     courseTitle: data.config.course_title,
     course: data.course,
+    courses: Object.fromEntries(TRANSLATIONS.map((t) => [t.language, t.course])),
+    courseLanguages: TRANSLATIONS.map((t) => ({ code: t.language, label: t.languageLabel })),
     sampleChats: data.sampleChats,
     planCard: data.planCard,
     map: data.map,

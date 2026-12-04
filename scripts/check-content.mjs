@@ -1,4 +1,5 @@
-// Fails if the course content refers to a fact that is not in data/.
+// Fails if the course content refers to a fact that is not in data/, or if a translation of the
+// course has fallen out of step with the English course.
 // Run after any change to content/ or data/:  npm run check:content
 import { loadAll } from "../server/data.mjs";
 
@@ -20,6 +21,7 @@ walk(d.course);
 walk(d.planCard);
 walk(d.sampleChats);
 walk(d.bridges.map((b) => b.notes));
+walk(d.translations.map((t) => t.course));
 
 for (const lesson of d.course.lessons) {
   console.log(`Lesson "${flat(lesson.title)}": ${lesson.screens.length} screens (${lesson.screens.map((s) => s.type).join(", ")})`);
@@ -38,9 +40,21 @@ for (const b of d.bridges) {
   for (const [id, n] of Object.entries(b.notes)) console.log(`  note   ${id}: ${flat(n.en)}${n.own ? `
          ${flat(n.own)}` : ""}`);
 }
-console.log(`Facts shown in the course, plan card, sample chats and notes: ${facts} (${unverified} not yet verified against the source).`);
+for (const t of d.translations) {
+  console.log(`Course translation, ${t.file}: ${t.problems.length ? "NOT in step with the English course" : "in step with the English course"}${t.nativeReviewed ? "" : `, ${t.languageLabel} NOT yet read by a native speaker`}.`);
+}
+console.log(`Facts shown in the course, its translations, plan card, sample chats and notes: ${facts} (${unverified} not yet verified against the source).`);
 
 let bad = false;
+// A translation must keep the English course's screens, answers and {{tokens}}, and must not
+// type in a figure of its own. The server leaves out a translation that fails this.
+for (const t of d.translations) {
+  for (const p of t.problems) {
+    console.error(`
+TRANSLATION: ${t.file}: ${p}`);
+    bad = true;
+  }
+}
 // A screen names the note that goes with it. Every notes file must have that line, or the
 // screen would show a note for one country and nothing for another without anyone noticing.
 for (const lesson of d.course.lessons) {
