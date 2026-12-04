@@ -18,14 +18,10 @@ export default function Welcome({ boot, course, items, nextUp, doneCount, go, op
     ...new Map([...(boot.courseLanguages ?? []).map((l) => [l.code, l.label]), ...bridges.map((b) => [b.language, b.languageLabel])]).entries(),
   ];
   const choiceDetail = bridge ? w.notesOn : prefs.homeCountry === "other" ? w.notesOther : null;
-  // Country names in the language of the page, from the browser's own list.
-  const countryName = (b) => {
-    try {
-      return new Intl.DisplayNames([prefs.language || "en"], { type: "region" }).of(b.code) ?? b.country;
-    } catch {
-      return b.country;
-    }
-  };
+  // A country's name: the interface wording for this language if it has one, else the name the
+  // notes file gives. Not the browser's own list of country names, which differs by browser
+  // (Safari says "China mainland").
+  const countryName = (b) => w.countries?.[b.code] ?? b.country;
 
   return (
     <div className="page welcome">

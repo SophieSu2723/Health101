@@ -251,6 +251,7 @@ export const strings = {
       planDetail: (administrator) => ["由 ", administrator, " 管理。"],
       homeCountry: "你来自的国家",
       countryUS: "美国",
+      countries: { CN: "中国" }, // names for the countries that have a notes file in data/bridges/
       countryOther: "其他国家",
       language: "语言",
       english: "English",
